@@ -95,6 +95,7 @@
   /* optional manual price: dashed = standard rate (shown as placeholder), solid = your own price */
   input.rate.opt{background:transparent;border-style:dashed;}
   input.rate.opt.set{background:var(--rate-bg);border-style:solid;border-color:var(--rate-focus);font-weight:600;}
+  input.rate.dim{opacity:.45;}
   input[type="checkbox"]{width:18px;height:18px;accent-color:var(--accent);cursor:pointer;}
   .unit{position:relative;}
   .unit input{padding-right:30px;}
@@ -326,7 +327,7 @@
         <div class="row-head">
           <div>
             <h2 id="h-prod">Perfume cost <span class="count" id="prodCount"></span></h2>
-            <p class="sub">Pick each product&rsquo;s <b>oil %</b> in the Oil column; alcohol fills the rest of the bottle. Tick Booster to add 4 drops of booster oil. Type any <b>Fix ₹</b> amount to add it to the cost. Bottle and packing use the standard rate for the size; type your own price in a row to change it for that product only. Type your <b>profit ₹</b> for each size: profit % and selling price are worked out for you.</p>
+            <p class="sub">Pick each product&rsquo;s <b>oil %</b> in the Oil column; alcohol fills the rest of the bottle. Tick Booster to add 4 drops of booster oil; type your own <b>booster rate</b> in a row if it changes for that product. Type any <b>Fix ₹</b> amount to add it to the cost. Bottle and packing use the standard rate for the size; type your own price in a row to change it for that product only. Type your <b>profit ₹</b> for each size: profit % and selling price are worked out for you.</p>
           </div>
           <div class="btns">
             <div class="seg" id="pfSeg" role="group" aria-label="Perfume bottle size"></div>
@@ -422,7 +423,7 @@
   </main>
 </div>
 
-<p class="version" style="max-width:1320px;margin:-28px auto 24px;padding:0 16px">Version 24-Dec-2026 · oil % per product, Fix column, 3 / 5 / 10 ml</p>
+<p class="version" style="max-width:1320px;margin:-28px auto 24px;padding:0 16px">Version 24-Dec-2026 · oil % per product, booster rate, Fix column, 3 / 5 / 10 ml</p>
 
 <div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastBtn" hidden>Undo</button></div>
 
@@ -465,10 +466,10 @@ const DEFAULTS = {
     { name: 'Imperial Valley', supplier: 'Al-Shahab · Trial', oilPrice: 2375, oilQty: 250, profitOv: { 30: 115, 50: 169, 100: 298 } }
   ]
 };
-/* Each product also keeps: oilPct (oil % of a perfume bottle); fixOv (Fix ₹ per perfume size); booster / atBooster (ticks); its own bottle & packing prices per size when typed:
+/* Each product also keeps: oilPct (oil % of a perfume bottle); fixOv (Fix ₹ per perfume size); boostOv (its own booster rate ₹ per bottle, all sizes); booster / atBooster (ticks); its own bottle & packing prices per size when typed:
    bottleOv, packOv (perfume), atBottleOv, atPackOv (attar); and profit ₹ per size: profitOv, atProfitOv. e.g. { "30": 108 } */
 function newProduct(o) {
-  return Object.assign({ name: '', supplier: '', oilPrice: 0, oilQty: 250, oilPct: DEFAULT_OIL_PCT, booster: false, atBooster: false,
+  return Object.assign({ name: '', supplier: '', oilPrice: 0, oilQty: 250, oilPct: DEFAULT_OIL_PCT, booster: false, boostOv: '', atBooster: false,
     bottleOv: {}, packOv: {}, fixOv: {}, atBottleOv: {}, atPackOv: {}, profitOv: {}, atProfitOv: {} }, o || {});
 }
 
@@ -491,7 +492,9 @@ function perfumePrice(p, size, c) {
   const oilMl = size.ml * oilPct / 100, alcMl = size.ml * alcPct / 100;                    // G, H
   const oilCost = oilMl * oilPerMl, alcCost = alcMl * alcPerMl;                            // I, J
   const boostMl = p.booster ? boosterMl(c) : 0;
-  const boostCost = boostMl * boosterPerG(c);
+  const boostStd = boosterMl(c) * boosterPerG(c);                                          // standard booster rate per bottle
+  const bo = (p.boostOv === '' || p.boostOv == null || isNaN(p.boostOv)) ? null : +p.boostOv;   // your own booster rate
+  const boostCost = p.booster ? (bo === null ? boostStd : bo) : 0;
   const ob = own(p.bottleOv, size.ml), op = own(p.packOv, size.ml);
   const bottle = ob === null ? size.bottle : ob;                                           // K
   const packing = op === null ? size.packing : op;                                         // L
@@ -499,7 +502,7 @@ function perfumePrice(p, size, c) {
   const total = oilCost + alcCost + boostCost + fix + bottle + packing;                    // cost (sheet M/N/O)
   const profit = own(p.profitOv, size.ml) || 0;                                            // typed by you
   const pct = total ? profit / total * 100 : null;                                         // profit % on cost
-  return { oilPerMl, alcPerMl, oilPct, alcPct, oilMl, alcMl, oilCost, alcCost, boostMl, boostCost, fix, bottle, packing, ownBottle: ob !== null, ownPacking: op !== null,
+  return { oilPerMl, alcPerMl, oilPct, alcPct, oilMl, alcMl, oilCost, alcCost, boostMl, boostCost, boostStd, ownBoost: bo !== null, fix, bottle, packing, ownBottle: ob !== null, ownPacking: op !== null,
            total, profit, pct, sell: total + profit };
 }
 /* Attar: pure oil, plus booster, bottle and packing in the same way. */
@@ -557,7 +560,7 @@ function upgrade(s, src) {          // src: 'current', 'old' (earlier version) o
   }
   out.perfumes = s.perfumes.map(p => newProduct({ name: p.name || '', supplier: p.supplier || '',
     oilPrice: p.oilPrice != null ? num(p.oilPrice) : num(p.oilKg), oilQty: p.oilPrice != null ? num(p.oilQty) : (p.oilKg != null ? 1000 : 250),
-    oilPct: p.oilPct != null && p.oilPct !== '' ? num(p.oilPct) : DEFAULT_OIL_PCT, fixOv: p.fixOv || {},
+    oilPct: p.oilPct != null && p.oilPct !== '' ? num(p.oilPct) : DEFAULT_OIL_PCT, fixOv: p.fixOv || {}, boostOv: p.boostOv != null && p.boostOv !== '' ? num(p.boostOv) : '',
     booster: !!p.booster, atBooster: !!p.atBooster, bottleOv: p.bottleOv || {}, packOv: p.packOv || {}, atBottleOv: p.atBottleOv || {}, atPackOv: p.atPackOv || {},
     profitOv: p.profitOv || {}, atProfitOv: p.atProfitOv || {} }));
   if (fromV1) {
@@ -660,7 +663,7 @@ function renderProdHead() {
   const z = viewSize(), ml = z ? z.ml : 0;
   $('prodHead').innerHTML = '<tr><th class="l stick">Product</th><th class="l">Supplier / note</th><th>Oil price<small>₹ for the qty</small></th><th>Oil qty<small>g / ml</small></th>' +
     '<th>Oil<small>oil % of ' + qty.format(ml) + ' ml</small></th><th>Alcohol<small>rest of bottle</small></th>' +
-    '<th class="c">Booster</th><th>Booster qty</th><th>Booster price</th><th>Fix<small>₹ you type</small></th><th>Bottle price<small>₹ optional</small></th><th>Packing price<small>₹ optional</small></th>' +
+    '<th class="c">Booster</th><th>Booster qty</th><th>Booster rate<small>₹ total, optional</small></th><th>Fix<small>₹ you type</small></th><th>Bottle price<small>₹ optional</small></th><th>Packing price<small>₹ optional</small></th>' +
     '<th class="cst pin w-cost">Total cost<small>' + qty.format(ml) + ' ml</small></th><th class="pr pin w-prof">Profit ₹<small>you type</small></th><th class="pin w-pct">Profit %<small>on cost</small></th>' +
     '<th class="tot pin w-sell">Selling price<small>' + qty.format(ml) + ' ml</small></th><th class="pin w-del"></th></tr>';
 }
@@ -669,6 +672,7 @@ function renderProducts() {
   if (!S.perfumes.length) { $('prodBody').innerHTML = '<tr><td class="empty" colspan="17">No products yet. Add one with the form above.</td></tr>'; return; }
   $('prodBody').innerHTML = S.perfumes.map((p, i) => {
     const ob = own(p.bottleOv, ml), op = own(p.packOv, ml), pr = own(p.profitOv, ml), fx = own(p.fixOv, ml);
+    const bo = (p.boostOv === '' || p.boostOv == null || isNaN(p.boostOv)) ? '' : +p.boostOv;
     return '<tr data-row="' + i + '"' + (i === sel ? ' class="sel"' : '') + '>' +
       '<td class="namec stick" data-l="Product"><input class="name" id="pf-name-' + i + '" data-i="' + i + '" data-k="name" type="text" value="' + esc(p.name) + '" placeholder="Product name" aria-label="Product name"></td>' +
       '<td class="supc" data-l="Supplier / note"><input class="name" id="pf-supplier-' + i + '" data-i="' + i + '" data-k="supplier" type="text" value="' + esc(p.supplier) + '" placeholder="Supplier" aria-label="Supplier or note"></td>' +
@@ -677,7 +681,8 @@ function renderProducts() {
       '<td class="v cost oilc" data-l="Oil % · oil cost"><select class="rate" id="pf-oilPct-' + i + '" data-i="' + i + '" data-k="oilPct" aria-label="Oil percent for ' + esc(p.name || 'this product') + '">' + pctOpts(p.oilPct) + '</select><div id="pc-oil-' + i + '"></div></td>' +
       '<td class="v cost" id="pc-alc-' + i + '" data-l="Alcohol (rest)"></td>' +
       '<td class="c" data-l="Booster"><input type="checkbox" id="pf-booster-' + i + '" data-i="' + i + '" data-k="booster"' + (p.booster ? ' checked' : '') + ' aria-label="Add booster to ' + esc(p.name || 'this product') + ' perfume"></td>' +
-      '<td id="pc-bq-' + i + '" data-l="Booster qty"></td><td id="pc-bp-' + i + '" data-l="Booster price"></td>' +
+      '<td id="pc-bq-' + i + '" data-l="Booster qty"></td>' +
+      '<td class="sm" data-l="Booster rate ₹">' + inp('rate opt', 'pf-boostOv-' + i, i, 'boostOv', bo, 'Booster total rate in rupees for ' + esc(p.name)) + '</td>' +
       '<td class="sm" data-l="Fix ₹">' + inp('rate', 'pf-fixOv-' + i, i, 'fixOv', fx === null ? '' : fx, 'Fix amount in rupees for ' + esc(p.name) + ' ' + ml + ' ml', ' placeholder="0"') + '</td>' +
       '<td class="sm" data-l="Bottle price ₹">' + inp('rate opt', 'pf-bottleOv-' + i, i, 'bottleOv', ob === null ? '' : ob, 'Bottle price for ' + esc(p.name) + ' ' + ml + ' ml') + '</td>' +
       '<td class="sm" data-l="Packing price ₹">' + inp('rate opt', 'pf-packOv-' + i, i, 'packOv', op === null ? '' : op, 'Packing price for ' + esc(p.name) + ' ' + ml + ' ml') + '</td>' +
@@ -767,7 +772,8 @@ function update() {
       setText('pc-oil-' + i, rupee(r.oilCost) + '<small>' + qty.format(r.oilMl) + ' ml × ' + rupee(r.oilPerMl) + '</small>');
       setText('pc-alc-' + i, rupee(r.alcCost) + '<small>' + qty.format(r.alcMl) + ' ml · ' + qty.format(r.alcPct) + '%</small>');
       setText('pc-bq-' + i, p.booster ? qty.format(S.boostDrops) + ' drops' : '–', p.booster ? 'cost' : 'off');
-      setText('pc-bp-' + i, p.booster ? rupee(r.boostCost) : '–', p.booster ? 'cost' : 'off');
+      optState('pf-boostOv-' + i, r.ownBoost, r.boostStd);
+      { const bi = $('pf-boostOv-' + i); if (bi) bi.classList.toggle('dim', !p.booster); }
       optState('pf-bottleOv-' + i, r.ownBottle, z.bottle);
       optState('pf-packOv-' + i, r.ownPacking, z.packing);
       setText('pc-total-' + i, rupee(r.total));
@@ -903,6 +909,10 @@ function onRow(e) {
   if (k === 'name' || k === 'supplier') p[k] = t.value;
   else if (k === 'booster' || k === 'atBooster') p[k] = t.checked;
   else if (k === 'oilPct') p.oilPct = num(t.value);
+  else if (k === 'boostOv') {
+    p.boostOv = t.value.trim() === '' ? '' : num(t.value);
+    if (p.boostOv !== '' && !p.booster) { p.booster = true; const cb = $('pf-booster-' + i); if (cb) cb.checked = true; }
+  }
   else if (['bottleOv', 'packOv', 'fixOv', 'profitOv', 'atBottleOv', 'atPackOv', 'atProfitOv'].indexOf(k) >= 0) {
     const z = (k.indexOf('at') === 0) ? attarView() : viewSize(); if (!z) return;
     p[k] = p[k] || {};
