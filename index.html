@@ -4,575 +4,438 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perfume Price Calculator</title>
-<meta name="description" content="Selling prices for perfume (oil % per product, alcohol for the rest) and attar (pure oil) from your oil, alcohol, booster, fix, bottle and packing rates.">
+<meta name="description" content="Wholesale and retail prices for perfume and attar from your oil, alcohol, booster, fix, bottle and packing rates.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  /* Two pages in one file: #price-list (names + final prices) and #calculations (cost sheets and rates).
-     Colours follow the workbook: blue = rates you type, gold = oil & alcohol cost, green = perfume price, indigo = attar price. */
-  :root{
-    --paper:#F6EEF0; --card:#FFFAFB; --ink:#2A1630; --muted:#7A6170; --line:#E8D6DD;
-    --accent:#A3245A; --accent-ink:#FFFFFF;
-    --rate-bg:#FDF3F7; --rate-line:#E3C3D1; --rate-focus:#A3245A;
-    --cost-bg:#FBF0DC; --cost-ink:#8A5A10;
-    --price-bg:#F8E1EC; --price-ink:#8E1F50; --price-line:#E7AFC8;
-    --attar-bg:#EFE7F7; --attar-ink:#5A2D82; --attar-line:#CDB8E6;
-    --danger:#B4322A;
-    --hd1:#2B1230; --hd2:#5A1D4A;
-    --display:"Cormorant Garamond", Georgia, "Times New Roman", serif;
-    --body:"Jost", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    color-scheme:light;
-  }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --paper:#1A1120; --card:#251A2B; --ink:#F6EBF1; --muted:#BBA5B5; --line:#3C2B42;
-      --accent:#F07AA8; --accent-ink:#2A0F1F;
-      --rate-bg:#2E2034; --rate-line:#57405C; --rate-focus:#F07AA8;
-      --cost-bg:#33270F; --cost-ink:#E6B460;
-      --price-bg:#3A1830; --price-ink:#F5A3C6; --price-line:#6E2F55;
-      --attar-bg:#2A1F3D; --attar-ink:#C9AEF0; --attar-line:#4D3B70;
-      --danger:#F07A72;
-      color-scheme:dark;
-    }
-  }
-  :root[data-theme="dark"]{
-    --paper:#1A1120; --card:#251A2B; --ink:#F6EBF1; --muted:#BBA5B5; --line:#3C2B42;
-    --accent:#F07AA8; --accent-ink:#2A0F1F;
-    --rate-bg:#2E2034; --rate-line:#57405C; --rate-focus:#F07AA8;
-    --cost-bg:#33270F; --cost-ink:#E6B460;
-    --price-bg:#3A1830; --price-ink:#F5A3C6; --price-line:#6E2F55;
-    --attar-bg:#2A1F3D; --attar-ink:#C9AEF0; --attar-line:#4D3B70;
-    --danger:#F07A72;
-    color-scheme:dark;
-  }
+/* Pages: #price-list, #perfume, #attar, #rates. Colours: rose = retail, teal = wholesale, amber = cost, blush boxes = what you type. */
+:root{
+  --paper:#F6EEF0; --card:#FFFAFB; --ink:#2A1630; --muted:#7A6170; --line:#E8D6DD; --soft:#FBF4F6;
+  --accent:#A3245A; --accent-ink:#FFFFFF;
+  --in-bg:#FDF3F7; --in-line:#E3C3D1; --focus:#A3245A;
+  --cost-bg:#FBF0DC; --cost-ink:#8A5A10;
+  --oil-bg:#FFF7E8;
+  --ws-bg:#E2F3F0; --ws-ink:#16675F; --ws-line:#A9D8D0;
+  --rt-bg:#F8E1EC; --rt-ink:#8E1F50; --rt-line:#E7AFC8;
+  --at-ink:#5A2D82; --danger:#B4322A;
+  --hd1:#2B1230; --hd2:#5A1D4A;
+  --display:"Cormorant Garamond", Georgia, serif;
+  --body:"Jost", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#1A1120; --card:#251A2B; --ink:#F6EBF1; --muted:#BBA5B5; --line:#3C2B42; --soft:#2E2134;
+  --accent:#F07AA8; --accent-ink:#2A0F1F; --in-bg:#2E2034; --in-line:#57405C; --focus:#F07AA8;
+  --cost-bg:#33270F; --cost-ink:#E6B460; --oil-bg:#2A2216;
+  --ws-bg:#123430; --ws-ink:#7FD6CA; --ws-line:#2C6A62; --rt-bg:#3A1830; --rt-ink:#F5A3C6; --rt-line:#6E2F55;
+  --at-ink:#C9AEF0; --danger:#F07A72; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --paper:#1A1120; --card:#251A2B; --ink:#F6EBF1; --muted:#BBA5B5; --line:#3C2B42; --soft:#2E2134;
+  --accent:#F07AA8; --accent-ink:#2A0F1F; --in-bg:#2E2034; --in-line:#57405C; --focus:#F07AA8;
+  --cost-bg:#33270F; --cost-ink:#E6B460; --oil-bg:#2A2216;
+  --ws-bg:#123430; --ws-ink:#7FD6CA; --ws-line:#2C6A62; --rt-bg:#3A1830; --rt-ink:#F5A3C6; --rt-line:#6E2F55;
+  --at-ink:#C9AEF0; --danger:#F07A72; color-scheme:dark; }
 
-  *{box-sizing:border-box}
-  html,body{margin:0}
-  body{background:var(--paper);color:var(--ink);font:15px/1.5 var(--body);font-variant-numeric:lining-nums tabular-nums;}
-  .wrap{max-width:1320px;margin:0 auto;padding:24px 16px 48px;display:grid;gap:20px;}
-  [hidden]{display:none !important;}
-  main{min-width:0;}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 var(--body);font-variant-numeric:lining-nums tabular-nums;overflow-x:clip}
+[hidden]{display:none!important}
+.wrap{max-width:1480px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:18px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.scroll{overflow-x:auto}
 
-  header{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;background:radial-gradient(60% 140% at 90% 0%,#8a2f63 0,transparent 60%),linear-gradient(135deg,var(--hd1),var(--hd2));color:#FBEEF4;border-radius:16px;padding:20px 22px;}
-  header .brand{display:flex;gap:14px;align-items:center;}
-  header .brand svg{width:44px;height:60px;flex:none;}
-  header h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,4.4vw,42px);line-height:1.05;margin:0;text-wrap:balance;}
-  header p{margin:4px 0 0;color:#F0D6E3;max-width:60ch;}
-  nav.tabs{display:inline-flex;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:4px;gap:4px;}
-  nav.tabs a{font-weight:600;font-size:14px;color:#F3DBE7;text-decoration:none;padding:8px 16px;border-radius:7px;}
-  nav.tabs a:hover{color:#fff;}
-  nav.tabs a[aria-current="page"]{background:#FBEEF4;color:var(--hd1);}
-  nav.tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+/* header */
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;background:radial-gradient(60% 140% at 90% 0%,#8a2f63 0,transparent 60%),linear-gradient(135deg,var(--hd1),var(--hd2));color:#FBEEF4;border-radius:18px;padding:20px 22px}
+.brand{display:flex;gap:14px;align-items:center}
+.brand svg{width:44px;height:60px;flex:none}
+.top h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,4.4vw,42px);line-height:1.05;margin:0}
+.top p{margin:4px 0 0;color:#F0D6E3;max-width:62ch}
+.tabs{display:flex;flex-wrap:wrap;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:4px;gap:4px}
+.tabs a{font-weight:600;font-size:14px;color:#F3DBE7;text-decoration:none;padding:9px 16px;border-radius:9px;white-space:nowrap}
+.tabs a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.tabs a[aria-current="page"]{background:#FBEEF4;color:var(--hd1)}
 
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0;}
-  .card h2{font-family:var(--display);font-weight:700;font-size:23px;margin:0 0 4px;}
-  .card .sub{color:var(--muted);font-size:13px;margin:0 0 14px;max-width:80ch;}
-  .row-head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
-  .row-head .sub{margin:0;}
-  .count{font-family:var(--body);font-size:13px;font-weight:500;color:var(--muted);margin-left:6px;}
-  .note{font-size:13px;color:var(--muted);}
-  .fixed{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--cost-bg);color:var(--cost-ink);border-radius:8px;padding:9px 12px;font-size:14px;font-weight:500;margin-bottom:10px;}
-  .result{font-size:13px;color:var(--muted);padding:2px 0 6px;}
-  .result b{color:var(--ink);font-weight:600;}
-  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted);margin:-4px 0 10px;}
-  .legend span{display:inline-flex;align-items:center;gap:6px;}
-  .legend i{display:inline-block;width:26px;height:16px;border-radius:4px;}
-
-  .field{display:grid;grid-template-columns:1fr 132px;gap:10px;align-items:center;padding:5px 0;}
-  .field label{font-size:14px;}
-  .field small{display:block;color:var(--muted);font-size:12px;}
-  input.rate, input.name{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--rate-bg);border:1px solid var(--rate-line);border-radius:7px;padding:7px 9px;}
-  input.rate{text-align:right;font-variant-numeric:tabular-nums;}
-  select.rate{font:inherit;font-size:14px;color:var(--ink);background:var(--rate-bg);border:1px solid var(--rate-line);border-radius:7px;padding:4px 4px;cursor:pointer;}
-  select.rate:focus{outline:none;border-color:var(--rate-focus);box-shadow:0 0 0 3px color-mix(in srgb, var(--rate-focus) 25%, transparent);}
-  .prod td.oilc select{display:block;margin:0 0 4px auto;width:84px;}
-  .wfield{display:grid;gap:4px;font-size:14px;margin:0 0 12px;}
-  .wfield small{color:var(--muted);font-size:12px;}
-  .wfield input{text-align:left;}
-  input.rate:focus, input.name:focus{outline:none;border-color:var(--rate-focus);box-shadow:0 0 0 3px color-mix(in srgb, var(--rate-focus) 25%, transparent);}
-  input.rate::placeholder, input.name::placeholder{color:var(--muted);}
-  /* optional manual price: dashed = standard rate (shown as placeholder), solid = your own price */
-  input.rate.opt{background:transparent;border-style:dashed;}
-  input.rate.opt.set{background:var(--rate-bg);border-style:solid;border-color:var(--rate-focus);font-weight:600;}
-  input.rate.dim{opacity:.45;}
-  input[type="checkbox"]{width:18px;height:18px;accent-color:var(--accent);cursor:pointer;}
-  .unit{position:relative;}
-  .unit input{padding-right:30px;}
-  .unit::after{content:attr(data-unit);position:absolute;right:9px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px;pointer-events:none;}
-  .unit.wide input{padding-right:52px;}
-  .unit.pre input{padding-left:22px;padding-right:9px;}
-  .unit.pre::after{right:auto;left:9px;}
-  input.search{font:inherit;font-size:14px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:200px;}
-  input.search:focus{outline:none;border-color:var(--accent);}
-  .custom{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);}
-  .custom input{width:108px;}
-
-  button{font:inherit;font-size:14px;font-weight:500;border-radius:8px;padding:8px 13px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);}
-  button:hover{border-color:var(--accent);}
-  button:focus-visible, input[type="checkbox"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}
-  button.primary:hover{filter:brightness(1.08);}
-  button.icon{padding:4px 8px;line-height:1;color:var(--muted);background:transparent;border-color:transparent;font-size:18px;}
-  button.icon:hover{color:var(--danger);border-color:var(--line);}
-  button.link{border:0;background:none;padding:0;color:var(--ink);font-weight:600;text-align:left;cursor:pointer;}
-  button.link:hover{color:var(--accent);text-decoration:underline;}
-  .btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
-  .scroll{overflow-x:auto;}
-
-  /* page 1 */
-  table.pl{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;min-width:760px;}
-  .pl th{font-size:12.5px;font-weight:600;padding:8px 10px;text-align:right;white-space:nowrap;}
-  .pl thead tr.grp th{font-family:var(--display);font-size:18px;text-align:center;padding:10px 10px 2px;}
-  .pl thead tr.grp th small{display:block;font-family:var(--body);font-size:11.5px;font-weight:500;opacity:.8;}
-  .pl th.l, .pl td.l{text-align:left;}
-  .pl th.pf{background:var(--price-bg);color:var(--price-ink);}
-  .pl th.at{background:var(--attar-bg);color:var(--attar-ink);}
-  .pl thead tr.grp th.pf, .pl thead tr.grp th.at{border-radius:8px 8px 0 0;}
-  .pl thead tr.sz th{border-bottom:1px solid var(--line);}
-  .pl th.cus{font-style:italic;}
-  .pl td{padding:10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;}
-  .pl td.pf{background:color-mix(in srgb, var(--price-bg) 55%, transparent);color:var(--price-ink);font-weight:600;}
-  .pl td.at{background:color-mix(in srgb, var(--attar-bg) 60%, transparent);color:var(--attar-ink);font-weight:600;}
-  .pl .gap{width:10px;padding:0;background:transparent !important;border-bottom-color:transparent;}
-  .pl td.l{position:sticky;left:0;background:var(--card);z-index:1;min-width:170px;}
-  .tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px;background:var(--cost-bg);color:var(--cost-ink);}
-  .tag.at{background:var(--attar-bg);color:var(--attar-ink);}
-  .empty{padding:18px;color:var(--muted);text-align:center;}
-
-  /* page 2 */
-  .addform{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.6fr) repeat(2,minmax(0,1fr)) auto auto;gap:12px;align-items:end;}
-  .addform label{display:grid;gap:5px;font-size:13px;color:var(--muted);font-weight:500;}
-  .addform label.chk{display:flex;align-items:center;gap:8px;padding-bottom:9px;color:var(--ink);white-space:nowrap;}
-  .af-btn button{width:100%;padding:9px 16px;}
-  .form-msg{margin:8px 0 0;font-size:13px;color:var(--danger);}
-  .form-msg:empty{display:none;}
-
-  .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;padding:3px;gap:3px;background:var(--paper);}
-  .seg{flex-wrap:wrap;}
-  .seg button{border:0;background:transparent;padding:6px 12px;font-size:13.5px;font-weight:600;color:var(--muted);border-radius:6px;white-space:nowrap;}
-  .seg button:hover{color:var(--ink);}
-  .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);}
-
-  table.prod{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;min-width:1560px;}
-  table.prod.attar{min-width:1320px;}
-  /* product name stays visible while the wide table scrolls */
-  .prod .stick{position:sticky;left:0;z-index:2;background:var(--card);}
-  .prod th.cst{background:var(--cost-bg);color:var(--cost-ink);}
-  .prod td.cst{background:var(--cost-bg);color:var(--cost-ink);font-weight:600;}
-  .prod th.pr{background:var(--rate-bg);color:var(--ink);}
-  .prod td.pr{background:color-mix(in srgb, var(--rate-bg) 55%, transparent);}
-  .prod td.pr input{width:84px;font-weight:600;}
-  .prod td.pct{font-weight:600;color:var(--muted);}
-  .prod td.pct.pos{color:var(--price-ink);}
-  .prod td.pct.neg{color:var(--danger);}
-  /* Total cost, Profit ₹, Profit % and Selling price stay pinned on the right on wider screens */
-  .prod .w-cost{width:100px;min-width:100px;max-width:100px;}
-  .prod .w-prof{width:104px;min-width:104px;max-width:104px;}
-  .prod .w-pct{width:76px;min-width:76px;max-width:76px;}
-  .prod .w-sell{width:110px;min-width:110px;max-width:110px;}
-  .prod .w-del{width:38px;min-width:38px;max-width:38px;}
-  @media (min-width:900px){
-    .prod .pin{position:sticky;z-index:2;}
-    .prod td.pin.pr, .prod td.pin.pct, .prod .pin.w-del{background:var(--card);}
-    .prod th.pin.pr{background:var(--rate-bg);}
-    .prod th.pin.w-pct{background:var(--card);}
-    .prod .pin.w-cost{box-shadow:-8px 0 10px -8px rgba(0,0,0,.25);}
-    .prod:not(.attar) .w-del{right:0;}
-    .prod:not(.attar) .w-sell{right:38px;}
-    .prod:not(.attar) .w-pct{right:148px;}
-    .prod:not(.attar) .w-prof{right:224px;}
-    .prod:not(.attar) .w-cost{right:328px;}
-    .prod.attar .w-sell{right:0;}
-    .prod.attar .w-pct{right:110px;}
-    .prod.attar .w-prof{right:186px;}
-    .prod.attar .w-cost{right:290px;}
-  }
-  .prod td.pr input{width:88px;}
-  .version{font-size:12px;color:var(--muted);margin:0;}
-  .prod th{font-size:12px;font-weight:600;color:var(--muted);text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:bottom;white-space:nowrap;}
-  .prod th.l{text-align:left;}
-  .prod th.c, .prod td.c{text-align:center;}
-  .prod th small{display:block;font-weight:500;font-size:11px;}
-  .prod td{padding:6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle;white-space:nowrap;}
-  .prod td.namec{min-width:150px;text-align:left;}
-  .prod td.supc{min-width:140px;text-align:left;}
-  .prod td.supc input{font-size:13.5px;}
-  .prod td.num input{width:84px;}
-  .prod td.sm input{width:88px;}
-  .prod td.l{text-align:left;font-weight:500;}
-  .prod td.v small{display:block;color:var(--muted);font-size:11.5px;}
-  .prod td.cost{background:color-mix(in srgb, var(--cost-bg) 65%, transparent);}
-  .prod td.off{color:var(--muted);}
-  .prod th.tot{background:var(--price-bg);color:var(--price-ink);}
-  .prod td.tot{background:var(--price-bg);color:var(--price-ink);font-weight:700;font-size:15px;}
-  .prod.attar th.tot{background:var(--attar-bg);color:var(--attar-ink);}
-  .prod.attar td.tot{background:var(--attar-bg);color:var(--attar-ink);}
-  .prod tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--accent);}
-  .prod tr.sel td.namec input{border-color:var(--accent);}
-
-  .rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start;}
-  .sizes{width:100%;border-collapse:collapse;margin-top:4px;font-size:14px;}
-  .sizes th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:4px 3px 6px;white-space:nowrap;}
-  .sizes td{padding:3px;}
-  .sizes td:last-child{width:30px;text-align:right;}
-
-  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:10px;padding:10px 14px;font-size:14px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.18);max-width:calc(100% - 32px);z-index:5;}
-  .toast button{background:transparent;color:var(--paper);border-color:color-mix(in srgb, var(--paper) 40%, transparent);padding:4px 10px;}
-
-  @media (max-width:1060px){ .rates{grid-template-columns:repeat(2,minmax(0,1fr));} }
-  @media (max-width:900px){ .addform{grid-template-columns:repeat(2,minmax(0,1fr));} .af-name,.af-sup,.af-btn{grid-column:1 / -1;} }
-  @media (max-width:700px){ .rates{grid-template-columns:minmax(0,1fr);} }
-  @media (max-width:520px){
-    .field{grid-template-columns:1fr 124px;}
-    input.rate, input.name, input.search, select.rate{font-size:16px;}
-    input.search{min-width:0;width:100%;}
-    nav.tabs{width:100%;} nav.tabs a{flex:1;text-align:center;}
-  }
-  /* phones: each product becomes a card, and the price list shows sizes in a grid */
-  @media (max-width:760px){
-    .legend .sidehint{display:none;}
-    header{padding:16px;}
-    table.prod, table.prod.attar, table.pl{min-width:0;}
-    .prod thead, .pl thead{display:none;}
-    .prod tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px;}
-    .prod tbody tr.sel{border-color:var(--accent);}
-    .prod tbody td{display:grid;align-content:start;gap:3px;padding:0;border:0;text-align:left;white-space:normal;position:static !important;}
-    .prod tbody td::before{content:attr(data-l);font-size:11.5px;font-weight:600;color:var(--muted);}
-    .prod tbody td.empty{grid-column:1 / -1;}
-    .prod tbody td.empty::before{content:none;}
-    .prod td.namec, .prod td.supc, .prod td.stick, .prod td.note{grid-column:1 / -1;min-width:0;}
-    .prod td.stick{font-size:17px;font-weight:600;}
-    .prod td input, .prod td select{width:100% !important;}
-    .prod td.oilc select{margin:0 0 4px;}
-    .prod td.c{justify-items:start;text-align:left;}
-    .prod td.c input{justify-self:start;}
-    .prod td.cst, .prod td.tot, .prod td.cost{padding:8px 10px;border-radius:8px;}
-    .prod td.pct{padding:8px 0;}
-    .prod .w-cost, .prod .w-prof, .prod .w-pct, .prod .w-sell, .prod .w-del{width:auto;min-width:0;max-width:none;}
-    .prod td.w-del{grid-column:1 / -1;justify-items:end;}
-    .prod td.w-del::before{content:none;}
-    .prod tr.sel td:first-child{box-shadow:none;}
-    .pl tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px 0;border-bottom:1px solid var(--line);}
-    .pl tbody td{display:grid;gap:1px;padding:6px 8px;border:0;border-radius:8px;text-align:left;}
-    .pl td.l{display:block;grid-column:1 / -1;position:static;min-width:0;padding:0 0 4px;background:none;font-size:16px;}
-    .pl td.gap{display:none;}
-    .pl td.pf::before, .pl td.at::before{content:attr(data-l);font-size:11px;font-weight:600;opacity:.8;}
-    .pl td.empty{grid-column:1 / -1;}
-  }
-  @media (prefers-reduced-motion:no-preference){ button, input, nav.tabs a{transition:border-color .15s, box-shadow .15s, background-color .15s;} }
+/* cards & controls */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{font-family:var(--display);font-weight:700;font-size:25px;line-height:1.1;margin:0}
+.card h2 .count{font-family:var(--body);font-size:13px;font-weight:500;color:var(--muted);margin-left:8px}
+.sub{color:var(--muted);font-size:13.5px;margin:4px 0 0;max-width:90ch}
+.head{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.btn{height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.main:hover{filter:brightness(1.08)}
+.btn.ghost{background:none;border-color:transparent;color:var(--muted);text-decoration:underline;padding:0 6px}
+.x{width:34px;height:34px;border:1px solid transparent;border-radius:8px;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer}
+.x:hover{color:var(--danger);border-color:var(--line)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;background:var(--paper)}
+.seg button{border:0;background:none;height:34px;padding:0 12px;font-size:13.5px;font-weight:600;color:var(--muted);border-radius:7px;cursor:pointer;white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.search{height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px;width:230px}
+.search:focus{outline:none;border-color:var(--accent)}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:14px;cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);cursor:pointer;margin:0}
+.in{height:36px;width:100%;padding:0 9px;border:1px solid var(--in-line);border-radius:8px;background:var(--in-bg);font-size:15px;text-align:right}
+.in.t{text-align:left}
+.in:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 22%,transparent)}
+.in::placeholder{color:var(--muted)}
+.in.opt{background:transparent;border-style:dashed}
+.in.opt.set{background:var(--in-bg);border-style:solid;border-color:var(--focus);font-weight:600}
+.in.dim{opacity:.45}
+select.in{text-align:left;padding:0 4px;cursor:pointer}
+.in.ws{background:var(--ws-bg);border-color:var(--ws-line);font-weight:600}
+.in.rt{background:var(--rt-bg);border-color:var(--rt-line);font-weight:600}
+.unit{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:22px;height:14px;border-radius:4px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:12px;padding:10px 14px;font-size:14px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.2);max-width:calc(100% - 32px);z-index:9}
+.toast button{background:none;color:var(--paper);border:1px solid color-mix(in srgb,var(--paper) 40%,transparent);border-radius:8px;padding:4px 10px;cursor:pointer}
+.foot{font-size:12.5px;color:var(--muted);margin:0}
+@media (prefers-reduced-motion:no-preference){.btn,.in,.tabs a,.seg button{transition:border-color .15s,background-color .15s,box-shadow .15s}}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <header>
-    <div class="brand">
-      <svg viewBox="0 0 58 78" aria-hidden="true"><rect x="21" y="2" width="16" height="10" rx="3" fill="#f3c98b"/><rect x="24" y="12" width="10" height="8" fill="#d9a865"/><path d="M8 30a8 8 0 0 1 8-8h26a8 8 0 0 1 8 8v38a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8z" fill="rgba(255,255,255,.14)" stroke="#f3c98b" stroke-width="2"/><path d="M10 48h38v20a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" fill="#e58bb3" opacity=".75"/><path d="M15 30v14" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/></svg>
-      <div><h1>Perfume Price Calculator</h1><p id="pageIntro"></p></div>
-    </div>
-    <nav class="tabs" aria-label="Pages">
-      <a href="#price-list" id="tab-price-list">Price list</a>
-      <a href="#calculations" id="tab-calculations">Calculations</a>
-    </nav>
-  </header>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 58 78" aria-hidden="true"><rect x="21" y="2" width="16" height="10" rx="3" fill="#f3c98b"/><rect x="24" y="12" width="10" height="8" fill="#d9a865"/><path d="M8 30a8 8 0 0 1 8-8h26a8 8 0 0 1 8 8v38a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8z" fill="rgba(255,255,255,.14)" stroke="#f3c98b" stroke-width="2"/><path d="M10 48h38v20a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" fill="#e58bb3" opacity=".75"/><path d="M15 30v14" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/></svg>
+    <div><h1>Perfume Price Calculator</h1><p id="pageIntro"></p></div>
+  </div>
+  <nav class="tabs" aria-label="Pages">
+    <a href="#price-list" id="tab-price-list">Price list</a>
+    <a href="#perfume" id="tab-perfume">Perfume cost</a>
+    <a href="#attar" id="tab-attar">Attar cost</a>
+    <a href="#rates" id="tab-rates">Rates &amp; sizes</a>
+  </nav>
+</header>
 
-  <!-- =================== PAGE 1: PRICE LIST =================== -->
-  <main id="page-price-list">
-    <section class="card" aria-labelledby="h-pl">
-      <div class="row-head">
-        <div>
-          <h2 id="h-pl">Price list <span class="count" id="plCount"></span></h2>
-          <p class="sub" id="plSub"></p>
-        </div>
-        <div class="btns">
-          <div class="seg" id="plMode" role="group" aria-label="Prices shown">
-            <button type="button" data-mode="sell">Selling price</button>
-            <button type="button" data-mode="cost">Cost</button>
-          </div>
-          <label class="custom" for="customAttar">Other attar size <span class="unit" data-unit="ml"><input class="rate" id="customAttar" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 10"></span></label>
+<!-- ======================= PAGE 1: PRICE LIST ======================= -->
+<style>
+table.pl{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px}
+.pl th{font-size:13px;font-weight:600;color:var(--muted);padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:2px solid var(--line);background:var(--soft)}
+.pl th.l,.pl td.l{text-align:left}
+.pl td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;white-space:nowrap}
+.pl td.l{position:sticky;left:0;background:var(--card);z-index:1;min-width:190px;white-space:normal}
+.pl th.l{position:sticky;left:0;z-index:2}
+.pname{border:0;background:none;padding:0;font-weight:600;font-size:15px;text-align:left;cursor:pointer;color:var(--ink)}
+.pname:hover{color:var(--accent);text-decoration:underline}
+.psup{display:block;font-size:12px;color:var(--muted)}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;border-radius:4px;padding:1px 5px;margin:3px 4px 0 0;background:var(--cost-bg);color:var(--cost-ink)}
+.pw,.pr,.pc{display:flex;justify-content:flex-end;gap:6px;align-items:baseline;line-height:1.35}
+.pw{color:var(--ws-ink);font-weight:600}
+.pr{color:var(--rt-ink);font-weight:700;font-size:15.5px}
+.pc{color:var(--cost-ink);font-size:12.5px}
+.pw b,.pr b,.pc b{font-size:10.5px;font-weight:700;letter-spacing:.04em;opacity:.75}
+.empty{padding:20px;color:var(--muted);text-align:center!important}
+@media (max-width:760px){
+  .pl thead{display:none}
+  .pl tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .pl tbody td{display:block;padding:7px 8px;border:0;border-radius:8px;background:var(--soft);text-align:left}
+  .pl td.l{grid-column:1 / -1;position:static;min-width:0;background:none;padding:0 0 4px}
+  .pl td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:2px}
+  .pw,.pr,.pc{justify-content:space-between}
+  .pl td.empty{grid-column:1 / -1}
+}
+</style>
+<main id="page-price-list">
+  <div style="display:grid;gap:18px">
+    <section class="card" aria-labelledby="h-plp">
+      <div class="head">
+        <div><h2 id="h-plp">Perfume price list <span class="count" id="plCount"></span></h2>
+          <p class="sub">Each box shows the <b style="color:var(--ws-ink)">wholesale</b> and <b style="color:var(--rt-ink)">retail</b> price for that bottle size. Click a product name to open its cost.</p></div>
+        <div class="ctrls">
           <input type="search" class="search" id="plSearch" placeholder="Search product" aria-label="Search products">
-          <button type="button" id="copyList">Copy price list</button>
+          <label class="chk"><input type="checkbox" id="plCost"> Show cost</label>
+          <button type="button" class="btn" id="copyList">Copy price list</button>
         </div>
       </div>
-      <div class="scroll">
-        <table class="pl">
-          <thead id="plHead"></thead>
-          <tbody id="plBody"></tbody>
-        </table>
-      </div>
-      <p class="note" style="margin:12px 0 0">To add a product or change a rate, open <a href="#calculations">Calculations</a>. Click a product name to see its cost.</p>
+      <div class="legend"><span><i style="background:var(--ws-bg);border:1px solid var(--ws-line)"></i>W = wholesale price</span><span><i style="background:var(--rt-bg);border:1px solid var(--rt-line)"></i>R = retail price</span><span><i style="background:var(--cost-bg)"></i>C = cost to make</span></div>
+      <div class="scroll"><table class="pl" aria-label="Perfume price list"><thead id="plHead"></thead><tbody id="plBody"></tbody></table></div>
     </section>
-  </main>
-
-  <!-- =================== PAGE 2: CALCULATIONS =================== -->
-  <main id="page-calculations" hidden>
-    <div style="display:grid;gap:20px">
-
-      <section class="card" aria-labelledby="h-add">
-        <h2 id="h-add">Add new product</h2>
-        <p class="sub">Type the oil rate from your supplier&rsquo;s list. Its prices appear on the Price list straight away.</p>
-        <form id="addForm" class="addform" novalidate>
-          <label class="af-name" for="newName">Product name<input class="name" id="newName" type="text" placeholder="e.g. Ombre Nomade" autocomplete="off"></label>
-          <label class="af-sup" for="newSupplier">Supplier / note<input class="name" id="newSupplier" type="text" placeholder="e.g. Al-Shahab" autocomplete="off"></label>
-          <label for="newQty">Oil qty (g / ml)<input class="rate" id="newQty" type="number" inputmode="decimal" step="any" min="0" value="250"></label>
-          <label for="newPrice">Oil price ₹<input class="rate" id="newPrice" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 1625"></label>
-          <label class="chk" for="newBooster"><input type="checkbox" id="newBooster"> Add booster</label>
-          <div class="af-btn"><button type="submit" class="primary" id="addBtn">Add product</button></div>
-        </form>
-        <p class="form-msg" id="formMsg" role="alert"></p>
-      </section>
-
-      <section class="card" aria-labelledby="h-prod">
-        <div class="row-head">
-          <div>
-            <h2 id="h-prod">Perfume cost <span class="count" id="prodCount"></span></h2>
-            <p class="sub">Pick each product&rsquo;s <b>oil %</b> in the Oil column; alcohol fills the rest of the bottle. Tick Booster to add 4 drops of booster oil; type your own <b>booster rate</b> in a row if it changes for that product. Type any <b>Fix ₹</b> amount to add it to the cost. Bottle and packing use the standard rate for the size; type your own price in a row to change it for that product only. Type your <b>profit ₹</b> for each size: profit % and selling price are worked out for you.</p>
-          </div>
-          <div class="btns">
-            <div class="seg" id="pfSeg" role="group" aria-label="Perfume bottle size"></div>
-            <input type="search" class="search" id="prodSearch" placeholder="Search product or supplier" aria-label="Search products and suppliers">
-          </div>
-        </div>
-        <div class="legend"><span><i style="border:1px dashed var(--rate-line)"></i>standard rate</span><span><i style="background:var(--rate-bg);border:1px solid var(--rate-focus)"></i>your own price</span><span class="sidehint">&harr; scroll the table sideways for booster, bottle and packing</span></div>
-        <div class="scroll">
-          <table class="prod">
-            <thead id="prodHead"></thead>
-            <tbody id="prodBody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="card" aria-labelledby="h-attar">
-        <div class="row-head">
-          <div>
-            <h2 id="h-attar">Attar cost</h2>
-            <p class="sub">Pure oil, no alcohol. Booster, bottle, packing and profit work the same way as in Perfume cost. Oil rates are shared with the Perfume cost table.</p>
-          </div>
-          <div class="btns">
-            <div class="seg" id="atSeg" role="group" aria-label="Attar size"></div>
-            <label class="custom" for="atOther">Other <span class="unit" data-unit="ml"><input class="rate" id="atOther" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 10"></span></label>
-          </div>
-        </div>
-        <div class="legend"><span><i style="border:1px dashed var(--rate-line)"></i>standard rate</span><span><i style="background:var(--rate-bg);border:1px solid var(--rate-focus)"></i>your own price</span><span class="sidehint">&harr; scroll the table sideways for booster, bottle and packing</span></div>
-        <div class="scroll">
-          <table class="prod attar">
-            <thead id="attarHead"></thead>
-            <tbody id="attarBody"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <div class="rates">
-        <section class="card" aria-labelledby="h-buy">
-          <h2 id="h-buy">Purchase rates</h2>
-          <p class="sub">Common to every product.</p>
-          <div class="field">
-            <label for="alcPrice">Alcohol (Wather)<small>price of the pack</small></label>
-            <div class="unit pre" data-unit="₹"><input class="rate" id="alcPrice" type="number" inputmode="decimal" step="any" min="0"></div>
-          </div>
-          <div class="field">
-            <label for="alcQty">Alcohol pack size<small>= <span id="alcPerL"></span></small></label>
-            <div class="unit wide" data-unit="kg / L"><input class="rate" id="alcQty" type="number" inputmode="decimal" step="any" min="0"></div>
-          </div>
-          <div class="field">
-            <label for="boostPrice">Booster oil<small>price of the pack</small></label>
-            <div class="unit pre" data-unit="₹"><input class="rate" id="boostPrice" type="number" inputmode="decimal" step="any" min="0"></div>
-          </div>
-          <div class="field">
-            <label for="boostQty">Booster pack size<small>= <span id="boostPerG"></span></small></label>
-            <div class="unit" data-unit="g"><input class="rate" id="boostQty" type="number" inputmode="decimal" step="any" min="0"></div>
-          </div>
-          <div class="field">
-            <label for="boostDrops">Booster per bottle<small>when ticked for a product</small></label>
-            <div class="unit wide" data-unit="drops"><input class="rate" id="boostDrops" type="number" inputmode="decimal" step="any" min="0"></div>
-          </div>
-          <div class="field">
-            <label for="dropsPerMl">Drops in 1 ml<small>standard dropper is 20</small></label>
-            <div class="unit wide" data-unit="drops"><input class="rate" id="dropsPerMl" type="number" inputmode="decimal" step="any" min="1"></div>
-          </div>
-          <p class="result" id="boostResult"></p>
-        </section>
-
-        <section class="card" aria-labelledby="h-pf">
-          <h2 id="h-pf">Perfume bottles</h2>
-          <p class="sub">Standard bottle and packing rate for each size.</p>
-          <div class="fixed"><span>Oil % set per product</span><span>Alcohol = rest of bottle</span></div>
-          <label class="wfield" for="oilPcts">Oil % choices<small>shown in the Oil % dropdown; separate with commas</small><input class="rate" id="oilPcts" type="text" inputmode="decimal" autocomplete="off"></label>
-          <table class="sizes" aria-label="Perfume bottle sizes">
-            <thead><tr><th>Size</th><th>Bottle ₹</th><th>Packing ₹</th><th></th></tr></thead>
-            <tbody id="sizes-body"></tbody>
-          </table>
-          <div class="btns" style="margin-top:10px"><button type="button" id="addPfSize">Add perfume size</button></div>
-        </section>
-
-        <section class="card" aria-labelledby="h-at">
-          <h2 id="h-at">Attar bottles</h2>
-          <p class="sub">Standard bottle and packing rate for each attar size. Leave ₹0 if the customer brings their own.</p>
-          <div class="fixed"><span>Oil 100%</span><span>No alcohol</span></div>
-          <table class="sizes" aria-label="Attar sizes">
-            <thead><tr><th>Size</th><th>Bottle ₹</th><th>Packing ₹</th><th></th></tr></thead>
-            <tbody id="attar-body"></tbody>
-          </table>
-          <div class="btns" style="margin-top:10px"><button type="button" id="addAtSize">Add attar size</button></div>
-        </section>
+    <section class="card" aria-labelledby="h-pla">
+      <div class="head">
+        <div><h2 id="h-pla" style="color:var(--at-ink)">Attar price list</h2><p class="sub">Pure oil, no alcohol. Same wholesale and retail layout.</p></div>
+        <div class="ctrls"><label class="unit" for="customAttar">Other attar size <input class="in" id="customAttar" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 10" style="width:96px"> ml</label></div>
       </div>
+      <div class="scroll"><table class="pl" aria-label="Attar price list"><thead id="alHead"></thead><tbody id="alBody"></tbody></table></div>
+    </section>
+  </div>
+</main>
 
-      <p class="note">Your rates and products are saved in this browser only. <button type="button" id="resetAll">Reset to starting rates</button></p>
+<!-- ======================= PAGE 2 & 3: COST TABLES ======================= -->
+<style>
+.addform{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,.9fr) auto auto;gap:12px;align-items:end}
+.addform label{display:grid;gap:5px;font-size:13px;color:var(--muted);font-weight:600}
+.addform .in{height:40px}
+.addform .chk{color:var(--ink);padding-bottom:10px}
+.form-msg{margin:8px 0 0;font-size:13px;color:var(--danger)}
+.form-msg:empty{display:none}
+table.ct{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.ct th{font-size:12px;font-weight:600;color:var(--muted);text-align:right;padding:7px 5px;vertical-align:bottom;white-space:nowrap;background:var(--soft)}
+.ct th small{display:block;font-weight:500;font-size:11px}
+.ct thead tr.g th{font-family:var(--display);font-size:16px;font-weight:700;color:var(--ink);text-align:center;border-bottom:3px solid var(--line);padding:8px 6px 4px}
+.ct thead tr.g th.g-oil{border-color:#d9a865}.ct thead tr.g th.g-ex{border-color:var(--in-line)}.ct thead tr.g th.g-cost{border-color:var(--cost-ink);color:var(--cost-ink)}
+.ct thead tr.g th.g-ws{border-color:var(--ws-ink);color:var(--ws-ink)}.ct thead tr.g th.g-rt{border-color:var(--rt-ink);color:var(--rt-ink)}
+.ct thead tr.c th{border-bottom:1px solid var(--line)}
+.ct th.l,.ct td.l{text-align:left}
+.ct td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle;white-space:nowrap}
+.ct td small{display:block;color:var(--muted);font-size:11.5px;font-weight:500}
+.ct .stick{position:sticky;left:0;z-index:2;background:var(--card)}
+.ct th.stick{z-index:3;background:var(--soft)}
+.ct.pf{min-width:1360px}
+.ct td.prod{min-width:168px;width:176px}
+.ct td.prod .in{display:block;height:32px}
+.ct td.prod .in+.in{margin-top:4px;font-size:13px;height:28px}
+.ct td.prod b{display:block;font-size:15px;font-weight:600;white-space:normal}
+.ct td.buy{min-width:176px}
+.ct td.buy .row{display:flex;gap:5px;align-items:center;justify-content:flex-end;font-size:12px;color:var(--muted)}
+.ct td.buy .in{width:70px;padding:0 6px}
+.ct td.buy .in+.in,.ct td.buy .row .in:last-of-type{width:58px}
+.ct td.oil,.ct td.alc{background:var(--oil-bg)}
+.ct td.oil select{width:76px;margin-left:auto;display:block}
+.ct td.oil span,.ct td.alc span{font-weight:600}
+.ct td.bst{min-width:112px}
+.ct td.bst .row{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.ct td.bst .in{width:68px}
+.ct td.ex .in{width:70px}
+.ct td.cost{background:var(--cost-bg);color:var(--cost-ink);font-weight:700;font-size:15px}
+.ct td.wsp,.ct td.rtp{width:84px}
+.ct td.wsp .in,.ct td.rtp .in{width:74px}
+.ct td.ws{background:var(--ws-bg);color:var(--ws-ink);font-weight:700;font-size:15px}
+.ct td.rt{background:var(--rt-bg);color:var(--rt-ink);font-weight:700;font-size:15px}
+.ct td.ws small,.ct td.rt small{color:inherit;opacity:.8}
+.ct tr.sel td.stick{box-shadow:inset 3px 0 0 var(--accent)}
+@media (max-width:1000px){.addform{grid-template-columns:repeat(2,minmax(0,1fr))}.af-name,.af-sup,.af-btn{grid-column:1 / -1}}
+@media (max-width:760px){
+  .ct thead{display:none}
+  .ct.pf{min-width:0}
+  .ct tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:12px;background:var(--card)}
+  .ct tbody tr.sel{border-color:var(--accent)}
+  .ct tbody td{display:grid;align-content:start;gap:3px;padding:0;border:0;text-align:left;white-space:normal;position:static;width:auto;min-width:0}
+  .ct tbody td[data-l]::before{content:attr(data-l);font-size:11.5px;font-weight:600;color:var(--muted)}
+  .ct td.prod,.ct td.buy,.ct td.bst,.ct td.empty{grid-column:1 / -1}
+  .ct td.buy .row,.ct td.bst .row{justify-content:flex-start}
+  .ct td.buy .in{width:110px}
+  .ct td.oil select{margin:0;width:100%}
+  .ct td .in{width:100%!important}
+  .ct td.oil,.ct td.alc,.ct td.cost,.ct td.ws,.ct td.rt{padding:8px 10px;border-radius:10px}
+  .ct td.del{grid-column:1 / -1;justify-items:end}
+  .ct tr.sel td.stick{box-shadow:none}
+  .ct td.empty::before{content:none}
+}
+</style>
+<main id="page-perfume" hidden>
+  <div style="display:grid;gap:18px">
+    <section class="card" aria-labelledby="h-add">
+      <h2 id="h-add">Add a product</h2>
+      <p class="sub" style="margin-bottom:12px">Type the oil price from your supplier for the quantity you buy. The product appears in Perfume cost, Attar cost and the Price list straight away.</p>
+      <form id="addForm" class="addform" novalidate>
+        <label class="af-name" for="newName">Product name<input class="in t" id="newName" type="text" placeholder="e.g. Ombre Nomade" autocomplete="off"></label>
+        <label class="af-sup" for="newSupplier">Supplier / note<input class="in t" id="newSupplier" type="text" placeholder="e.g. Al-Shahab" autocomplete="off"></label>
+        <label for="newPrice">Oil price ₹<input class="in" id="newPrice" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 1625"></label>
+        <label for="newQty">For qty (g / ml)<input class="in" id="newQty" type="number" inputmode="decimal" step="any" min="0" value="250"></label>
+        <label for="newPct">Oil %<select class="in" id="newPct"></select></label>
+        <label class="chk" for="newBooster"><input type="checkbox" id="newBooster"> Booster</label>
+        <div class="af-btn"><button type="submit" class="btn main" style="width:100%">Add product</button></div>
+      </form>
+      <p class="form-msg" id="formMsg" role="alert"></p>
+    </section>
+
+    <section class="card" aria-labelledby="h-pf">
+      <div class="head">
+        <div><h2 id="h-pf">Perfume cost <span class="count" id="pfCount"></span></h2>
+          <p class="sub">Pick the bottle size, then each product&rsquo;s oil %. Alcohol fills the rest of the bottle. Type <b style="color:var(--ws-ink)">wholesale profit ₹</b> and <b style="color:var(--rt-ink)">retail profit ₹</b> for this size; the prices and profit % are worked out for you.</p></div>
+        <div class="ctrls"><div class="seg" id="pfSeg" role="group" aria-label="Perfume bottle size"></div><input type="search" class="search" id="pfSearch" placeholder="Search product or supplier" aria-label="Search products"></div>
+      </div>
+      <div class="legend"><span><i style="background:var(--in-bg);border:1px solid var(--in-line)"></i>you type</span><span><i style="border:1px dashed var(--in-line)"></i>standard rate (type to change for one product)</span><span><i style="background:var(--in-bg);border:1px solid var(--focus)"></i>your own price</span></div>
+      <div class="scroll"><table class="ct pf" aria-label="Perfume cost"><thead id="pfHead"></thead><tbody id="pfBody"></tbody></table></div>
+    </section>
+  </div>
+</main>
+
+<main id="page-attar" hidden>
+  <section class="card" aria-labelledby="h-at">
+    <div class="head">
+      <div><h2 id="h-at" style="color:var(--at-ink)">Attar cost <span class="count" id="atCount"></span></h2>
+        <p class="sub">Pure oil, no alcohol. Oil prices are shared with Perfume cost. Booster, fix, bottle, packing and the two profits work the same way, for the attar size you pick.</p></div>
+      <div class="ctrls"><div class="seg" id="atSeg" role="group" aria-label="Attar size"></div><label class="unit" for="atOther">Other <input class="in" id="atOther" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 10" style="width:90px"> ml</label></div>
     </div>
-  </main>
-</div>
+    <div class="legend"><span><i style="background:var(--in-bg);border:1px solid var(--in-line)"></i>you type</span><span><i style="border:1px dashed var(--in-line)"></i>standard rate (type to change for one product)</span><span><i style="background:var(--in-bg);border:1px solid var(--focus)"></i>your own price</span></div>
+    <div class="scroll"><table class="ct" aria-label="Attar cost"><thead id="atHead"></thead><tbody id="atBody"></tbody></table></div>
+  </section>
+</main>
 
-<p class="version" style="max-width:1320px;margin:-28px auto 24px;padding:0 16px">Version 24-Dec-2026 · oil % per product, booster rate, Fix column, 3 / 5 / 10 ml</p>
+<!-- ======================= PAGE 4: RATES & SIZES ======================= -->
+<style>
+.rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.field{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.field:last-of-type{border-bottom:0}
+.field label{font-size:14px;font-weight:500}
+.field small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.result{font-size:13px;color:var(--muted);margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.result b{color:var(--ink)}
+.wfield{display:grid;gap:5px;font-size:14px;font-weight:500;margin-top:14px}
+.wfield small{color:var(--muted);font-size:12px;font-weight:400}
+.wfield .in{text-align:left;height:40px}
+table.sz{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.sz th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:4px 4px 6px}
+.sz td{padding:3px 4px}
+.sz td:last-child{width:38px;text-align:right}
+@media (max-width:1100px){.rates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.rates{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.in,.search{font-size:16px}.search{width:100%}.tabs{width:100%;display:grid;grid-template-columns:1fr 1fr}.tabs a{text-align:center;padding:9px 6px}.ctrls{width:100%}}
+</style>
+<main id="page-rates" hidden>
+  <div style="display:grid;gap:18px">
+    <div class="rates">
+      <section class="card" aria-labelledby="h-buy">
+        <h2 id="h-buy">Purchase rates</h2>
+        <p class="sub" style="margin-bottom:8px">Common to every product.</p>
+        <div class="field"><label for="alcPrice">Alcohol (Wather) ₹<small>price of the pack</small></label><input class="in" id="alcPrice" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div class="field"><label for="alcQty">Alcohol pack size (kg / L)<small id="alcPerL"></small></label><input class="in" id="alcQty" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div class="field"><label for="boostPrice">Booster oil ₹<small>price of the pack</small></label><input class="in" id="boostPrice" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div class="field"><label for="boostQty">Booster pack size (g)<small id="boostPerG"></small></label><input class="in" id="boostQty" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div class="field"><label for="boostDrops">Booster per bottle (drops)<small>when Booster is ticked</small></label><input class="in" id="boostDrops" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div class="field"><label for="dropsPerMl">Drops in 1 ml<small>standard dropper is 20</small></label><input class="in" id="dropsPerMl" type="number" inputmode="decimal" step="any" min="1"></div>
+        <p class="result" id="boostResult"></p>
+        <label class="wfield" for="oilPcts">Oil % choices<small>shown in the Oil % dropdown; separate with commas</small><input class="in" id="oilPcts" type="text" inputmode="decimal" autocomplete="off"></label>
+      </section>
+      <section class="card" aria-labelledby="h-pfs">
+        <h2 id="h-pfs">Perfume sizes</h2>
+        <p class="sub">Standard bottle and packing price for each size. Oil % is set per product; alcohol fills the rest.</p>
+        <table class="sz" aria-label="Perfume sizes"><thead><tr><th>Size (ml)</th><th>Bottle ₹</th><th>Packing ₹</th><th></th></tr></thead><tbody id="pfSizes"></tbody></table>
+        <button type="button" class="btn" id="addPfSize" style="margin-top:10px">+ Add perfume size</button>
+      </section>
+      <section class="card" aria-labelledby="h-ats">
+        <h2 id="h-ats" style="color:var(--at-ink)">Attar sizes</h2>
+        <p class="sub">Standard bottle and packing price for each attar size. Leave ₹0 if the customer brings their own bottle.</p>
+        <table class="sz" aria-label="Attar sizes"><thead><tr><th>Size (ml)</th><th>Bottle ₹</th><th>Packing ₹</th><th></th></tr></thead><tbody id="atSizes"></tbody></table>
+        <button type="button" class="btn" id="addAtSize" style="margin-top:10px">+ Add attar size</button>
+      </section>
+    </div>
+    <p class="foot">Your rates and products are saved in this browser only. <button type="button" class="btn ghost" id="resetAll">Reset to starting rates</button></p>
+  </div>
+</main>
+
+<p class="foot">Version 24-Dec-2026 · wholesale and retail prices</p>
+</div>
 
 <div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" id="toastBtn" hidden>Undo</button></div>
 
 <script>
-/* Perfume recipe: each product has its own oil % (30% if not set); alcohol fills the rest of the bottle. */
+{
+/* ---------------- starting rates ---------------- */
 const DEFAULT_OIL_PCT = 30;
-const NEW_SIZES = [3, 5, 10];               // perfume sizes added in this version
-
-/* Starting rates: perfumes.xlsx + Al-Shahab rate list. Edit here to change what a new visitor sees. */
 const DEFAULTS = {
-  alcPackPrice: 1500, alcPackQty: 5,       // Wather / alcohol: ₹1500 for 5 kg = ₹300 per litre (sheet column E)
-  boostPackPrice: 750, boostPackQty: 30,   // Booster oil: ₹750 for 30 g = ₹25 per g
-  boostDrops: 4,                           // drops of booster per bottle, when ticked
-  dropsPerMl: 20,                          // 20 drops = 1 ml (1 ml of oil taken as 1 g)
-  sizes: [                                 // perfume: standard bottle (K) and packing (L)
-    { ml: 3,   bottle: 0,  packing: 0 },
-    { ml: 5,   bottle: 0,  packing: 0 },
-    { ml: 10,  bottle: 0,  packing: 0 },
-    { ml: 30,  bottle: 50, packing: 10 },
-    { ml: 50,  bottle: 60, packing: 10 },
-    { ml: 100, bottle: 75, packing: 10 }
-  ],
-  attarSizes: [                            // attar: standard bottle and packing
-    { ml: 3,  bottle: 0, packing: 0 },
-    { ml: 6,  bottle: 0, packing: 0 },
-    { ml: 12, bottle: 0, packing: 0 },
-    { ml: 24, bottle: 0, packing: 0 }
-  ],
-  pfView: 30, atView: 6,                   // size shown in the cost tables
-  plMode: 'sell',                          // price list shows selling price ('sell') or cost ('cost')
-  oilPcts: [20, 25, 30, 35, 40, 45, 50],   // choices in the Oil % dropdown
-  perfumes: [                              // oil price (B) for oil qty (C); profit ₹ per perfume size
-    { name: 'Khamrah Waha',    supplier: 'Al-Shahab',         oilPrice: 2125, oilQty: 250, profitOv: { 30: 108, 50: 158, 100: 275 } },
-    { name: 'Gucchi Flora',    supplier: 'Al-Shahab',         oilPrice: 1350, oilQty: 250, profitOv: { 30: 105, 50: 122, 100: 208 } },
-    { name: 'Al-Tahba',        supplier: 'Al-Shahab',         oilPrice: 2375, oilQty: 250, profitOv: { 30: 115, 50: 169, 100: 298 } },
-    { name: 'Dubai Gold',      supplier: 'Al-Shahab',         oilPrice: 1200, oilQty: 250, profitOv: { 30: 109, 50: 115, 100: 190 } },
-    { name: 'Hawas',           supplier: 'Al-Shahab',         oilPrice: 1625, oilQty: 250, profitOv: { 30: 108, 50: 135, 100: 229 } },
-    { name: 'White Oud',       supplier: 'Al-Shahab',         oilPrice: 1625, oilQty: 250, profitOv: { 30: 109, 50: 135, 100: 229 } },
-    { name: 'Shanaya',         supplier: 'Al-Shahab',         oilPrice: 1700, oilQty: 250, profitOv: { 30: 112, 50: 138, 100: 236 } },
-    { name: 'Imperial Valley', supplier: 'Al-Shahab · Trial', oilPrice: 2375, oilQty: 250, profitOv: { 30: 115, 50: 169, 100: 298 } }
+  alcPackPrice: 1500, alcPackQty: 5,        // alcohol: ₹1500 for 5 kg = ₹300 per litre
+  boostPackPrice: 750, boostPackQty: 30,    // booster oil: ₹750 for 30 g = ₹25 per g
+  boostDrops: 4, dropsPerMl: 20,            // 4 drops per bottle; 20 drops = 1 ml (1 ml taken as 1 g)
+  oilPcts: [20, 25, 30, 35, 40, 45, 50],
+  sizes: [{ ml: 3, bottle: 0, packing: 0 }, { ml: 5, bottle: 0, packing: 0 }, { ml: 10, bottle: 0, packing: 0 },
+          { ml: 30, bottle: 50, packing: 10 }, { ml: 50, bottle: 60, packing: 10 }, { ml: 100, bottle: 75, packing: 10 }],
+  attarSizes: [{ ml: 3, bottle: 0, packing: 0 }, { ml: 6, bottle: 0, packing: 0 }, { ml: 12, bottle: 0, packing: 0 }, { ml: 24, bottle: 0, packing: 0 }],
+  pfView: 30, atView: 6, showCost: false,
+  perfumes: [   // oil price for the qty; retail profit ₹ per size from the old sheet
+    { name: 'Khamrah Waha',    supplier: 'Al-Shahab',         oilPrice: 2125, oilQty: 250, rtOv: { 30: 108, 50: 158, 100: 275 } },
+    { name: 'Gucchi Flora',    supplier: 'Al-Shahab',         oilPrice: 1350, oilQty: 250, rtOv: { 30: 105, 50: 122, 100: 208 } },
+    { name: 'Al-Tahba',        supplier: 'Al-Shahab',         oilPrice: 2375, oilQty: 250, rtOv: { 30: 115, 50: 169, 100: 298 } },
+    { name: 'Dubai Gold',      supplier: 'Al-Shahab',         oilPrice: 1200, oilQty: 250, rtOv: { 30: 109, 50: 115, 100: 190 } },
+    { name: 'Hawas',           supplier: 'Al-Shahab',         oilPrice: 1625, oilQty: 250, rtOv: { 30: 108, 50: 135, 100: 229 } },
+    { name: 'White Oud',       supplier: 'Al-Shahab',         oilPrice: 1625, oilQty: 250, rtOv: { 30: 109, 50: 135, 100: 229 } },
+    { name: 'Shanaya',         supplier: 'Al-Shahab',         oilPrice: 1700, oilQty: 250, rtOv: { 30: 112, 50: 138, 100: 236 } },
+    { name: 'Imperial Valley', supplier: 'Al-Shahab · Trial', oilPrice: 2375, oilQty: 250, rtOv: { 30: 115, 50: 169, 100: 298 } }
   ]
 };
-/* Each product also keeps: oilPct (oil % of a perfume bottle); fixOv (Fix ₹ per perfume size); boostOv (its own booster rate ₹ per bottle, all sizes); booster / atBooster (ticks); its own bottle & packing prices per size when typed:
-   bottleOv, packOv (perfume), atBottleOv, atPackOv (attar); and profit ₹ per size: profitOv, atProfitOv. e.g. { "30": 108 } */
+/* Per product: perfume keys (oilPct, booster, boostOv, fixOv, bottleOv, packOv, wsOv, rtOv) and attar keys (atBooster, atBoostOv, atFixOv, atBottleOv, atPackOv, atWsOv, atRtOv).
+   Maps are per size in ml, e.g. { "30": 108 }. boostOv / atBoostOv are one number for every size. */
+const MAPS = ['fixOv', 'bottleOv', 'packOv', 'wsOv', 'rtOv', 'atFixOv', 'atBottleOv', 'atPackOv', 'atWsOv', 'atRtOv'];
 function newProduct(o) {
-  return Object.assign({ name: '', supplier: '', oilPrice: 0, oilQty: 250, oilPct: DEFAULT_OIL_PCT, booster: false, boostOv: '', atBooster: false,
-    bottleOv: {}, packOv: {}, fixOv: {}, atBottleOv: {}, atPackOv: {}, profitOv: {}, atProfitOv: {} }, o || {});
+  const p = { name: '', supplier: '', oilPrice: 0, oilQty: 250, oilPct: DEFAULT_OIL_PCT, booster: false, boostOv: '', atBooster: false, atBoostOv: '' };
+  MAPS.forEach(k => { p[k] = {}; });
+  return Object.assign(p, o || {});
 }
 
-/*CALC-START*/
-function own(map, ml) {                    // a price typed for this product and size, or null
-  if (!map) return null;
-  const v = map[String(ml)];
-  return (v === '' || v == null || isNaN(v)) ? null : +v;
-}
-function boosterMl(c) { return c.dropsPerMl ? c.boostDrops / c.dropsPerMl : 0; }
-function boosterPerG(c) { return c.boostPackQty ? c.boostPackPrice / c.boostPackQty : 0; }
-
-function oilPctOf(p) { const v = p ? p.oilPct : null; return (v === '' || v == null || isNaN(v)) ? DEFAULT_OIL_PCT : Math.min(100, Math.max(0, +v)); }
-/* Perfume bottle. Mirrors the sheet: D = B/C, F = E/1000, G = oil % of ml, H = the rest (alcohol),
-   I = G*D, J = H*F, price = I + J + booster + fix + K + L. */
-function perfumePrice(p, size, c) {
-  const oilPerMl = p.oilQty ? p.oilPrice / p.oilQty : 0;                                   // D
-  const alcPerMl = (c.alcPackQty ? c.alcPackPrice / c.alcPackQty : 0) / 1000;              // F
-  const oilPct = oilPctOf(p), alcPct = 100 - oilPct;
-  const oilMl = size.ml * oilPct / 100, alcMl = size.ml * alcPct / 100;                    // G, H
-  const oilCost = oilMl * oilPerMl, alcCost = alcMl * alcPerMl;                            // I, J
-  const boostMl = p.booster ? boosterMl(c) : 0;
-  const boostStd = boosterMl(c) * boosterPerG(c);                                          // standard booster rate per bottle
-  const bo = (p.boostOv === '' || p.boostOv == null || isNaN(p.boostOv)) ? null : +p.boostOv;   // your own booster rate
-  const boostCost = p.booster ? (bo === null ? boostStd : bo) : 0;
-  const ob = own(p.bottleOv, size.ml), op = own(p.packOv, size.ml);
-  const bottle = ob === null ? size.bottle : ob;                                           // K
-  const packing = op === null ? size.packing : op;                                         // L
-  const fix = own(p.fixOv, size.ml) || 0;                                                  // Fix ₹, typed by you
-  const total = oilCost + alcCost + boostCost + fix + bottle + packing;                    // cost (sheet M/N/O)
-  const profit = own(p.profitOv, size.ml) || 0;                                            // typed by you
-  const pct = total ? profit / total * 100 : null;                                         // profit % on cost
-  return { oilPerMl, alcPerMl, oilPct, alcPct, oilMl, alcMl, oilCost, alcCost, boostMl, boostCost, boostStd, ownBoost: bo !== null, fix, bottle, packing, ownBottle: ob !== null, ownPacking: op !== null,
-           total, profit, pct, sell: total + profit };
-}
-/* Attar: pure oil, plus booster, bottle and packing in the same way. */
-function attarPrice(p, size, c) {
-  const oilPerMl = p.oilQty ? p.oilPrice / p.oilQty : 0;
-  const oilMl = size.ml, oilCost = oilMl * oilPerMl;
-  const boostMl = p.atBooster ? boosterMl(c) : 0;
-  const boostCost = boostMl * boosterPerG(c);
-  const ob = own(p.atBottleOv, size.ml), op = own(p.atPackOv, size.ml);
-  const bottle = ob === null ? (+size.bottle || 0) : ob;
-  const packing = op === null ? (+size.packing || 0) : op;
-  const total = oilCost + boostCost + bottle + packing;
-  const profit = own(p.atProfitOv, size.ml) || 0;
-  const pct = total ? profit / total * 100 : null;
-  return { oilPerMl, oilMl, oilCost, boostMl, boostCost, bottle, packing, ownBottle: ob !== null, ownPacking: op !== null,
-           total, profit, pct, sell: total + profit };
-}
-/*CALC-END*/
-
+/* ---------------- helpers ---------------- */
 const $ = id => document.getElementById(id);
 const inr = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const qty = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
-const KEY = 'perfume-price-calculator-v8';
-const OLD_KEYS = ['perfume-price-calculator-v7', 'perfume-price-calculator-v6', 'perfume-price-calculator-v5', 'perfume-price-calculator-v4', 'perfume-price-calculator-v3', 'perfume-price-calculator-v2', 'perfume-price-calculator-v1'];
-let S, sel = 0, undo = null, toastTimer = null;
+const rupee = v => '₹' + inr.format(v);
+const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const low = s => String(s == null ? '' : s).trim().toLowerCase();
+const clone = o => JSON.parse(JSON.stringify(o));
+const blank = v => v === '' || v == null || (typeof v === 'number' && isNaN(v));
+function own(map, ml) { if (!map) return null; const v = map[String(ml)]; return blank(v) || isNaN(v) ? null : +v; }
+const one = v => blank(v) || isNaN(v) ? null : +v;
+function oilPctOf(p) { return blank(p.oilPct) || isNaN(p.oilPct) ? DEFAULT_OIL_PCT : Math.min(100, Math.max(0, +p.oilPct)); }
+const boosterMl = c => c.dropsPerMl ? c.boostDrops / c.dropsPerMl : 0;
+const boosterPerG = c => c.boostPackQty ? c.boostPackPrice / c.boostPackQty : 0;
+const boosterStd = c => boosterMl(c) * boosterPerG(c);
+const pctList = a => Array.from(new Set(a.map(Number).filter(v => isFinite(v) && v > 0 && v <= 100))).sort((x, y) => x - y);
 
-function clone(o) { return JSON.parse(JSON.stringify(o)); }
-function num(v) { const n = parseFloat(v); return isFinite(n) ? n : 0; }
-function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function rupee(v) { return '₹' + inr.format(v); }
-function low(s) { return String(s == null ? '' : s).trim().toLowerCase(); }
-function valid(s) { return s && Array.isArray(s.sizes) && Array.isArray(s.perfumes); }
-function fresh() { const s = clone(DEFAULTS); s.perfumes = s.perfumes.map(p => newProduct(p)); return s; }
-function pctList(a) { return Array.from(new Set(a.map(Number).filter(v => isFinite(v) && v > 0 && v <= 100))).sort((x, y) => x - y); }
-function pctOpts(v) {
-  const cur = oilPctOf({ oilPct: v }), list = S.oilPcts.indexOf(cur) >= 0 ? S.oilPcts : pctList(S.oilPcts.concat(cur));
-  return list.map(x => '<option value="' + x + '"' + (x === cur ? ' selected' : '') + '>' + qty.format(x) + '%</option>').join('');
+/* ---------------- the calculation ----------------
+   Perfume: oil per ml = oil price / qty; oil ml = size × oil %; alcohol ml = the rest; alcohol per ml = pack price / pack size / 1000.
+   Cost = oil + alcohol + booster + fix + bottle + packing. Wholesale price = cost + wholesale profit; retail price = cost + retail profit.
+   Attar: oil ml = size (pure oil), no alcohol, same extras. */
+function priceOf(p, size, c, attar) {
+  const k = attar ? { b: 'atBooster', bo: 'atBoostOv', fix: 'atFixOv', bot: 'atBottleOv', pack: 'atPackOv', ws: 'atWsOv', rt: 'atRtOv' }
+                  : { b: 'booster', bo: 'boostOv', fix: 'fixOv', bot: 'bottleOv', pack: 'packOv', ws: 'wsOv', rt: 'rtOv' };
+  const oilPerMl = p.oilQty ? p.oilPrice / p.oilQty : 0;
+  const oilPct = attar ? 100 : oilPctOf(p), alcPct = 100 - oilPct;
+  const oilMl = size.ml * oilPct / 100, alcMl = size.ml * alcPct / 100;
+  const alcPerMl = (c.alcPackQty ? c.alcPackPrice / c.alcPackQty : 0) / 1000;
+  const oilCost = oilMl * oilPerMl, alcCost = alcMl * alcPerMl;
+  const bStd = boosterStd(c), bOwn = one(p[k.bo]);
+  const boost = p[k.b] ? (bOwn === null ? bStd : bOwn) : 0;
+  const fix = own(p[k.fix], size.ml) || 0;
+  const ob = own(p[k.bot], size.ml), op = own(p[k.pack], size.ml);
+  const bottle = ob === null ? (+size.bottle || 0) : ob, packing = op === null ? (+size.packing || 0) : op;
+  const cost = oilCost + alcCost + boost + fix + bottle + packing;
+  const ws = own(p[k.ws], size.ml) || 0, rt = own(p[k.rt], size.ml) || 0;
+  return { oilPerMl, oilPct, alcPct, oilMl, alcMl, oilCost, alcCost, bStd, ownBoost: bOwn !== null, boost, fix, bottle, packing,
+    ownBottle: ob !== null, ownPacking: op !== null, cost, ws, rt, wsPrice: cost + ws, rtPrice: cost + rt,
+    wsPct: cost ? ws / cost * 100 : null, rtPct: cost ? rt / cost * 100 : null };
 }
 
-/* ---------- saving, and keeping what earlier versions saved ---------- */
-function upgrade(s, src) {          // src: 'current', 'old' (earlier version) or 'v1'
-  const fromV1 = src === 'v1';
+/* ---------------- saving, and keeping what earlier versions saved ---------------- */
+const KEY = 'perfume-price-calculator-v9';
+const OLD_KEYS = ['v8', 'v7', 'v6', 'v5', 'v4', 'v3', 'v2', 'v1'].map(v => 'perfume-price-calculator-' + v);
+let S, sel = 0, undo = null, toastTimer = null;
+const valid = s => s && Array.isArray(s.sizes) && Array.isArray(s.perfumes);
+function fresh() { const s = clone(DEFAULTS); s.perfumes = s.perfumes.map(p => newProduct(p)); return s; }
+const sizeList = a => a.map(z => typeof z === 'number' ? { ml: z, bottle: 0, packing: 0 } : { ml: num(z.ml), bottle: num(z.bottle), packing: num(z.packing) }).filter(z => z.ml > 0);
+function upgrade(s, src) {   // src: 'current', 'old' or 'v1'
   const out = fresh();
-  if (s.alcPackPrice != null) { out.alcPackPrice = s.alcPackPrice; out.alcPackQty = s.alcPackQty; }
-  else if (s.alcoholPerLitre != null) { out.alcPackPrice = s.alcoholPerLitre; out.alcPackQty = 1; }
-  ['boostPackPrice', 'boostPackQty', 'boostDrops', 'dropsPerMl', 'pfView', 'atView', 'plMode'].forEach(k => { if (s[k] != null) out[k] = s[k]; });
-  out.sizes = s.sizes.map(z => ({ ml: num(z.ml), bottle: num(z.bottle), packing: num(z.packing) }));
-  if (src !== 'current') {   // first visit after 3 / 5 / 10 ml were added
-    NEW_SIZES.forEach(ml => { if (!out.sizes.some(z => z.ml === ml)) out.sizes.push({ ml: ml, bottle: 0, packing: 0 }); });
-    out.sizes.sort((a, b) => a.ml - b.ml);
-  }
+  if (s.alcPackPrice != null) { out.alcPackPrice = num(s.alcPackPrice); out.alcPackQty = num(s.alcPackQty); }
+  else if (s.alcoholPerLitre != null) { out.alcPackPrice = num(s.alcoholPerLitre); out.alcPackQty = 1; }
+  ['boostPackPrice', 'boostPackQty', 'boostDrops', 'dropsPerMl', 'pfView', 'atView'].forEach(k => { if (s[k] != null) out[k] = num(s[k]); });
+  if (s.showCost != null) out.showCost = !!s.showCost;
   if (Array.isArray(s.oilPcts)) { const l = pctList(s.oilPcts); if (l.length) out.oilPcts = l; }
-  if (Array.isArray(s.attarSizes) && s.attarSizes.length) {
-    out.attarSizes = s.attarSizes.map(z => typeof z === 'number' ? { ml: z, bottle: 0, packing: 0 } : { ml: num(z.ml), bottle: num(z.bottle), packing: num(z.packing) });
-  }
-  out.perfumes = s.perfumes.map(p => newProduct({ name: p.name || '', supplier: p.supplier || '',
-    oilPrice: p.oilPrice != null ? num(p.oilPrice) : num(p.oilKg), oilQty: p.oilPrice != null ? num(p.oilQty) : (p.oilKg != null ? 1000 : 250),
-    oilPct: p.oilPct != null && p.oilPct !== '' ? num(p.oilPct) : DEFAULT_OIL_PCT, fixOv: p.fixOv || {}, boostOv: p.boostOv != null && p.boostOv !== '' ? num(p.boostOv) : '',
-    booster: !!p.booster, atBooster: !!p.atBooster, bottleOv: p.bottleOv || {}, packOv: p.packOv || {}, atBottleOv: p.atBottleOv || {}, atPackOv: p.atPackOv || {},
-    profitOv: p.profitOv || {}, atProfitOv: p.atProfitOv || {} }));
-  if (fromV1) {
-    const have = new Set(out.perfumes.map(p => low(p.name)));
-    DEFAULTS.perfumes.forEach(p => { if (!have.has(low(p.name))) out.perfumes.push(newProduct(clone(p))); });
-  }
+  out.sizes = sizeList(s.sizes);
+  if (src !== 'current') [3, 5, 10].forEach(ml => { if (!out.sizes.some(z => z.ml === ml)) out.sizes.push({ ml, bottle: 0, packing: 0 }); });
+  out.sizes.sort((a, b) => a.ml - b.ml);
+  if (Array.isArray(s.attarSizes) && s.attarSizes.length) out.attarSizes = sizeList(s.attarSizes);
+  out.perfumes = s.perfumes.map(p => {
+    const o = newProduct({ name: p.name || '', supplier: p.supplier || '',
+      oilPrice: p.oilPrice != null ? num(p.oilPrice) : num(p.oilKg), oilQty: p.oilPrice != null ? num(p.oilQty) : (p.oilKg != null ? 1000 : 250),
+      oilPct: blank(p.oilPct) ? DEFAULT_OIL_PCT : num(p.oilPct), booster: !!p.booster, atBooster: !!p.atBooster,
+      boostOv: blank(p.boostOv) ? '' : num(p.boostOv), atBoostOv: blank(p.atBoostOv) ? '' : num(p.atBoostOv) });
+    MAPS.forEach(k => { if (p[k] && typeof p[k] === 'object') o[k] = clone(p[k]); });
+    if (p.profitOv && !p.rtOv) o.rtOv = clone(p.profitOv);        // old "profit ₹" becomes retail profit
+    if (p.atProfitOv && !p.atRtOv) o.atRtOv = clone(p.atProfitOv);
+    return o;
+  });
+  if (src === 'v1') { const have = new Set(out.perfumes.map(p => low(p.name))); DEFAULTS.perfumes.forEach(p => { if (!have.has(low(p.name))) out.perfumes.push(newProduct(clone(p))); }); }
   out.perfumes.forEach(p => {
-    const d = DEFAULTS.perfumes.find(x => low(x.name) === low(p.name));
-    if (!d) return;
+    const d = DEFAULTS.perfumes.find(x => low(x.name) === low(p.name)); if (!d) return;
     if (!p.supplier) p.supplier = d.supplier;
-    // first visit after profit was added: fill in the profit list for products that have none yet
-    if (src !== 'current' && d.profitOv && !Object.keys(p.profitOv).length) p.profitOv = clone(d.profitOv);
+    if (src !== 'current' && !Object.keys(p.rtOv).length) p.rtOv = clone(d.rtOv);
   });
   return out;
 }
@@ -580,365 +443,218 @@ function load() {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) { const s = JSON.parse(raw); if (valid(s)) return upgrade(s, 'current'); }
-    for (let k = 0; k < OLD_KEYS.length; k++) {
-      const old = localStorage.getItem(OLD_KEYS[k]);
-      if (old) { const s = JSON.parse(old); if (valid(s)) return upgrade(s, OLD_KEYS[k].slice(-2) === 'v1' ? 'v1' : 'old'); }
-    }
+    for (const k of OLD_KEYS) { const o = localStorage.getItem(k); if (o) { const s = JSON.parse(o); if (valid(s)) return upgrade(s, k.slice(-2) === 'v1' ? 'v1' : 'old'); } }
   } catch (e) {}
   return fresh();
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
-/* ---------- pages ---------- */
-const PAGES = { 'price-list': 'Final selling prices for perfume and attar.', 'calculations': 'Cost of every bottle, and the rates behind it.' };
-let scrollToRow = null;
+/* ---------------- pages ---------------- */
+const PAGES = { 'price-list': 'Wholesale and retail prices for perfume and attar.', 'perfume': 'Cost of each perfume bottle, with wholesale and retail profit.',
+  'attar': 'Cost of each attar, with wholesale and retail profit.', 'rates': 'Purchase rates, bottle sizes and the oil % choices behind every price.' };
+let jumpTo = null;
+function pageName() { const h = location.hash.slice(1); return h === 'calculations' ? 'perfume' : (PAGES[h] ? h : 'price-list'); }
 function showPage() {
-  const name = location.hash === '#calculations' ? 'calculations' : 'price-list';
-  Object.keys(PAGES).forEach(p => {
-    $('page-' + p).hidden = p !== name;
-    const tab = $('tab-' + p);
-    if (p === name) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current');
-  });
+  const name = pageName();
+  Object.keys(PAGES).forEach(p => { $('page-' + p).hidden = p !== name; const t = $('tab-' + p); if (p === name) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
   $('pageIntro').textContent = PAGES[name];
 }
 window.addEventListener('hashchange', () => {
   showPage();
-  const row = scrollToRow != null ? document.querySelector('#prodBody tr[data-row="' + scrollToRow + '"]') : null;
+  const row = jumpTo != null ? document.querySelector('#pfBody tr[data-row="' + jumpTo + '"]') : null;
   if (row) row.scrollIntoView({ block: 'center' }); else window.scrollTo(0, 0);
-  scrollToRow = null;
+  jumpTo = null;
 });
 
-/* ---------- sizes shown ---------- */
-function attarCols() {        // page 1: standard attar sizes + the customer's own size
-  const cols = S.attarSizes.map(z => Object.assign({ custom: false }, z));
-  const c = num($('customAttar').value);
-  if (c > 0 && !S.attarSizes.some(z => z.ml === c)) cols.push({ ml: c, bottle: 0, packing: 0, custom: true });
-  return cols;
-}
-function viewSize() { return S.sizes.find(z => z.ml === S.pfView) || S.sizes[0] || null; }
-function attarView() {        // page 2 attar table
-  const o = num($('atOther').value);
-  if (o > 0) return S.attarSizes.find(z => z.ml === o) || { ml: o, bottle: 0, packing: 0, custom: true };
-  return S.attarSizes.find(z => z.ml === S.atView) || S.attarSizes[0] || null;
-}
+/* ---------------- sizes ---------------- */
+const pfSize = () => S.sizes.find(z => z.ml === S.pfView) || S.sizes[0] || null;
+function atSize() { const o = num($('atOther').value); if (o > 0) return S.attarSizes.find(z => z.ml === o) || { ml: o, bottle: 0, packing: 0, custom: true }; return S.attarSizes.find(z => z.ml === S.atView) || S.attarSizes[0] || null; }
+function attarCols() { const cols = S.attarSizes.slice(); const c = num($('customAttar').value); if (c > 0 && !S.attarSizes.some(z => z.ml === c)) cols.push({ ml: c, bottle: 0, packing: 0, custom: true }); return cols; }
+function pctOpts(v) { const cur = oilPctOf({ oilPct: v }), list = S.oilPcts.indexOf(cur) >= 0 ? S.oilPcts : pctList(S.oilPcts.concat(cur)); return list.map(x => '<option value="' + x + '"' + (x === cur ? ' selected' : '') + '>' + qty.format(x) + '%</option>').join(''); }
 
-/* ---------- page 1 ---------- */
-function shown(r) { return S.plMode === 'cost' ? r.total : r.sell; }
+/* ---------------- page 1: price list ---------------- */
+function priceCell(r, label) {
+  return '<td data-l="' + label + '"><div class="pw"><b>W</b>' + rupee(r.wsPrice) + '</div><div class="pr"><b>R</b>' + rupee(r.rtPrice) + '</div>' +
+    (S.showCost ? '<div class="pc"><b>C</b>' + rupee(r.cost) + '</div>' : '') + '</td>';
+}
 function renderPriceList() {
-  const pf = S.sizes, at = attarCols();
-  const sell = S.plMode !== 'cost';
-  document.querySelectorAll('#plMode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === (sell ? 'sell' : 'cost'))));
-  $('plSub').innerHTML = (sell ? 'Selling price = cost + your profit.' : 'Cost to make, before profit.') +
-    ' <span class="tag">Booster</span> and <span class="tag at">Attar booster</span> mean 4 drops of booster oil are added.';
-  $('plHead').innerHTML =
-    '<tr class="grp"><th class="l"></th>' +
-    (pf.length ? '<th class="pf" colspan="' + pf.length + '">Perfume<small>oil % per product · rest alcohol</small></th>' : '') + '<th class="gap"></th>' +
-    (at.length ? '<th class="at" colspan="' + at.length + '">Attar<small>pure oil</small></th>' : '') + '</tr>' +
-    '<tr class="sz"><th class="l">Product</th>' + pf.map(z => '<th class="pf">' + qty.format(z.ml) + ' ml</th>').join('') + '<th class="gap"></th>' +
-    at.map(z => '<th class="at' + (z.custom ? ' cus' : '') + '">' + qty.format(z.ml) + ' ml' + (z.custom ? '*' : '') + '</th>').join('') + '</tr>';
   const q = low($('plSearch').value);
-  const rows = S.perfumes.map((p, i) => ({ p, i })).filter(o => !q || low(o.p.name).indexOf(q) >= 0);
-  $('plBody').innerHTML = rows.length ? rows.map(({ p, i }) =>
-    '<tr><td class="l"><button type="button" class="link" data-open="' + i + '" title="See the cost of ' + esc(p.name) + '">' + esc(p.name || 'Unnamed') + '</button>' +
-    (oilPctOf(p) !== DEFAULT_OIL_PCT ? '<span class="tag">Oil ' + qty.format(oilPctOf(p)) + '%</span>' : '') +
-    (p.booster ? '<span class="tag">Booster</span>' : '') + (p.atBooster ? '<span class="tag at">Attar booster</span>' : '') + '</td>' +
-    pf.map(z => '<td class="pf" data-l="Perfume ' + qty.format(z.ml) + ' ml">' + rupee(shown(perfumePrice(p, z, S))) + '</td>').join('') + '<td class="gap"></td>' +
-    at.map(z => '<td class="at" data-l="Attar ' + qty.format(z.ml) + ' ml' + (z.custom ? '*' : '') + '">' + rupee(shown(attarPrice(p, z, S))) + '</td>').join('') + '</tr>').join('')
-    : '<tr><td class="empty" colspan="' + (pf.length + at.length + 2) + '">' + (S.perfumes.length ? 'No product matches your search.' : 'No products yet. Add one on the Calculations page.') + '</td></tr>';
+  const rows = S.perfumes.map((p, i) => ({ p, i })).filter(o => !q || low(o.p.name).indexOf(q) >= 0 || low(o.p.supplier).indexOf(q) >= 0);
+  const at = attarCols();
+  $('plCost').checked = !!S.showCost;
+  $('plHead').innerHTML = '<tr><th class="l">Product</th>' + S.sizes.map(z => '<th>' + qty.format(z.ml) + ' ml</th>').join('') + '</tr>';
+  $('alHead').innerHTML = '<tr><th class="l">Product</th>' + at.map(z => '<th>' + qty.format(z.ml) + ' ml' + (z.custom ? '*' : '') + '</th>').join('') + '</tr>';
+  const nameCell = (p, i, attar) => '<td class="l"><button type="button" class="pname" data-open="' + i + '" data-page="' + (attar ? 'attar' : 'perfume') + '">' + esc(p.name || 'Unnamed') + '</button>' +
+    (p.supplier ? '<span class="psup">' + esc(p.supplier) + '</span>' : '') +
+    (!attar && oilPctOf(p) !== DEFAULT_OIL_PCT ? '<span class="tag">Oil ' + qty.format(oilPctOf(p)) + '%</span>' : '') +
+    ((attar ? p.atBooster : p.booster) ? '<span class="tag">Booster</span>' : '') + '</td>';
+  const none = (n) => '<tr><td class="empty" colspan="' + n + '">' + (S.perfumes.length ? 'No product matches your search.' : 'No products yet. Add one on the Perfume cost page.') + '</td></tr>';
+  $('plBody').innerHTML = rows.length ? rows.map(({ p, i }) => '<tr>' + nameCell(p, i, false) + S.sizes.map(z => priceCell(priceOf(p, z, S, false), qty.format(z.ml) + ' ml')).join('') + '</tr>').join('') : none(S.sizes.length + 1);
+  $('alBody').innerHTML = rows.length ? rows.map(({ p, i }) => '<tr>' + nameCell(p, i, true) + at.map(z => priceCell(priceOf(p, z, S, true), qty.format(z.ml) + ' ml' + (z.custom ? '*' : ''))).join('') + '</tr>').join('') : none(at.length + 1);
   $('plCount').textContent = q ? rows.length + ' of ' + S.perfumes.length : S.perfumes.length + ' product' + (S.perfumes.length === 1 ? '' : 's');
 }
 
-/* ---------- page 2: size switches ---------- */
-function renderSeg() {
-  const z = viewSize();
-  $('pfSeg').innerHTML = S.sizes.map(s => '<button type="button" data-ml="' + s.ml + '" aria-pressed="' + (!!z && s.ml === z.ml) + '">' + qty.format(s.ml) + ' ml</button>').join('');
-  const other = num($('atOther').value) > 0, a = attarView();
-  $('atSeg').innerHTML = S.attarSizes.map(s => '<button type="button" data-ml="' + s.ml + '" aria-pressed="' + (!other && !!a && s.ml === a.ml) + '">' + qty.format(s.ml) + ' ml</button>').join('');
+/* ---------------- pages 2 & 3: cost tables ---------------- */
+const numIn = (cls, id, i, k, val, label, extra) => '<input class="in ' + cls + '" id="' + id + '" data-i="' + i + '" data-k="' + k + '" type="number" inputmode="decimal" step="any" min="0" value="' + (blank(val) ? '' : esc(val)) + '" aria-label="' + esc(label) + '"' + (extra || '') + '>';
+function segHtml(list, cur, other) { return list.map(z => '<button type="button" data-ml="' + z.ml + '" aria-pressed="' + (!other && !!cur && z.ml === cur.ml) + '">' + qty.format(z.ml) + ' ml</button>').join(''); }
+function headHtml(attar, ml) {
+  const n = attar ? 2 : 3;
+  return '<tr class="g"><th class="stick"></th><th class="g-oil" colspan="' + n + '">' + (attar ? 'Oil' : 'Oil &amp; alcohol') + '</th><th class="g-ex" colspan="4">Booster &amp; extras</th>' +
+    '<th class="g-cost">Cost</th><th class="g-ws" colspan="2">Wholesale</th><th class="g-rt" colspan="2">Retail</th>' + (attar ? '' : '<th></th>') + '</tr>' +
+    '<tr class="c"><th class="l stick">Product</th><th>Oil bought<small>₹ price for qty</small></th>' +
+    (attar ? '<th>Oil<small>100% = ' + qty.format(ml) + ' ml</small></th>' : '<th>Oil<small>% of ' + qty.format(ml) + ' ml</small></th><th>Alcohol<small>rest of bottle</small></th>') +
+    '<th>Booster<small>tick · ₹ rate</small></th><th>Fix<small>₹ you type</small></th><th>Bottle<small>₹</small></th><th>Packing<small>₹</small></th>' +
+    '<th>Total cost<small>' + qty.format(ml) + ' ml</small></th><th>Profit ₹<small>wholesale</small></th><th>Price<small>wholesale</small></th>' +
+    '<th>Profit ₹<small>retail</small></th><th>Price<small>retail</small></th>' + (attar ? '' : '<th></th>') + '</tr>';
+}
+function rowHtml(p, i, size, attar) {
+  const ml = size.ml, P = attar ? 'a' : 'p', k = attar ? { b: 'atBooster', bo: 'atBoostOv', fix: 'atFixOv', bot: 'atBottleOv', pack: 'atPackOv', ws: 'atWsOv', rt: 'atRtOv' } : { b: 'booster', bo: 'boostOv', fix: 'fixOv', bot: 'bottleOv', pack: 'packOv', ws: 'wsOv', rt: 'rtOv' };
+  const nm = esc(p.name || 'this product'), sz = qty.format(ml) + ' ml';
+  return '<tr data-row="' + i + '"' + (i === sel ? ' class="sel"' : '') + '>' +
+    (attar ? '<td class="l stick prod" data-l="Product"><b id="' + P + '-name-' + i + '"></b><small id="' + P + '-sup-' + i + '"></small></td>'
+           : '<td class="l stick prod" data-l="Product"><input class="in t" id="p-name-' + i + '" data-i="' + i + '" data-k="name" type="text" value="' + esc(p.name) + '" placeholder="Product name" aria-label="Product name"><input class="in t" id="p-supplier-' + i + '" data-i="' + i + '" data-k="supplier" type="text" value="' + esc(p.supplier) + '" placeholder="Supplier / note" aria-label="Supplier or note"></td>') +
+    '<td class="buy" data-l="Oil bought"><div class="row">₹' + numIn('', P + '-oilPrice-' + i, i, 'oilPrice', p.oilPrice, 'Oil price for ' + nm) + 'for' + numIn('', P + '-oilQty-' + i, i, 'oilQty', p.oilQty, 'Oil quantity in g or ml for ' + nm) + 'g</div><small id="' + P + '-perml-' + i + '"></small></td>' +
+    (attar ? '<td class="oil" data-l="Oil (100%)"><span id="a-oil-' + i + '"></span><small id="a-oilml-' + i + '"></small></td>'
+           : '<td class="oil" data-l="Oil %"><select class="in" id="p-oilPct-' + i + '" data-i="' + i + '" data-k="oilPct" aria-label="Oil percent for ' + nm + '">' + pctOpts(p.oilPct) + '</select><span id="p-oil-' + i + '"></span><small id="p-oilml-' + i + '"></small></td>' +
+             '<td class="alc" data-l="Alcohol (rest)"><span id="p-alc-' + i + '"></span><small id="p-alcml-' + i + '"></small></td>') +
+    '<td class="bst" data-l="Booster (tick, ₹ rate)"><div class="row"><input type="checkbox" id="' + P + '-b-' + i + '" data-i="' + i + '" data-k="' + k.b + '"' + (p[k.b] ? ' checked' : '') + ' aria-label="Add booster to ' + nm + '">' +
+      numIn('opt', P + '-bo-' + i, i, k.bo, p[k.bo], 'Booster rate in rupees for ' + nm) + '</div><small>' + qty.format(S.boostDrops) + ' drops</small></td>' +
+    '<td class="ex" data-l="Fix ₹">' + numIn('', P + '-fix-' + i, i, k.fix, own(p[k.fix], ml), 'Fix amount for ' + nm + ' ' + sz, ' placeholder="0"') + '</td>' +
+    '<td class="ex" data-l="Bottle ₹">' + numIn('opt', P + '-bot-' + i, i, k.bot, own(p[k.bot], ml), 'Bottle price for ' + nm + ' ' + sz) + '</td>' +
+    '<td class="ex" data-l="Packing ₹">' + numIn('opt', P + '-pack-' + i, i, k.pack, own(p[k.pack], ml), 'Packing price for ' + nm + ' ' + sz) + '</td>' +
+    '<td class="cost" id="' + P + '-cost-' + i + '" data-l="Total cost ' + sz + '"></td>' +
+    '<td class="wsp" data-l="Wholesale profit ₹">' + numIn('ws', P + '-ws-' + i, i, k.ws, own(p[k.ws], ml), 'Wholesale profit for ' + nm + ' ' + sz, ' placeholder="0"') + '</td>' +
+    '<td class="ws" id="' + P + '-wsp-' + i + '" data-l="Wholesale price"></td>' +
+    '<td class="rtp" data-l="Retail profit ₹">' + numIn('rt', P + '-rt-' + i, i, k.rt, own(p[k.rt], ml), 'Retail profit for ' + nm + ' ' + sz, ' placeholder="0"') + '</td>' +
+    '<td class="rt" id="' + P + '-rtp-' + i + '" data-l="Retail price"></td>' +
+    (attar ? '' : '<td class="del"><button type="button" class="x" data-del="' + i + '" aria-label="Delete ' + nm + '" title="Delete">×</button></td>') + '</tr>';
+}
+function renderCost() {
+  const z = pfSize(), a = atSize();
+  $('pfSeg').innerHTML = segHtml(S.sizes, z, false);
+  $('atSeg').innerHTML = segHtml(S.attarSizes, a, num($('atOther').value) > 0);
+  $('pfHead').innerHTML = headHtml(false, z ? z.ml : 0);
+  $('atHead').innerHTML = headHtml(true, a ? a.ml : 0);
+  $('pfBody').innerHTML = S.perfumes.length && z ? S.perfumes.map((p, i) => rowHtml(p, i, z, false)).join('') : '<tr><td class="empty" colspan="15">No products yet. Add one with the form above.</td></tr>';
+  $('atBody').innerHTML = S.perfumes.length && a ? S.perfumes.map((p, i) => rowHtml(p, i, a, true)).join('') : '<tr><td class="empty" colspan="13">No products yet. Add one on the Perfume cost page.</td></tr>';
+  filterRows();
+}
+function filterRows() {
+  const q = low($('pfSearch').value); let n = 0;
+  S.perfumes.forEach((p, i) => { const hit = !q || low(p.name).indexOf(q) >= 0 || low(p.supplier).indexOf(q) >= 0; const tr = document.querySelector('#pfBody tr[data-row="' + i + '"]'); if (tr) tr.hidden = !hit; if (hit) n++; });
+  const all = S.perfumes.length + ' product' + (S.perfumes.length === 1 ? '' : 's');
+  $('pfCount').textContent = q ? n + ' of ' + S.perfumes.length : all;
+  $('atCount').textContent = all;
 }
 
-/* ---------- page 2: cost tables ---------- */
-const inp = (cls, id, i, k, val, label, extra) => '<input class="' + cls + '" id="' + id + '" data-i="' + i + '" data-k="' + k + '" type="number" inputmode="decimal" step="any" min="0" value="' + val + '" aria-label="' + label + '"' + (extra || '') + '>';
-
-function renderProdHead() {
-  const z = viewSize(), ml = z ? z.ml : 0;
-  $('prodHead').innerHTML = '<tr><th class="l stick">Product</th><th class="l">Supplier / note</th><th>Oil price<small>₹ for the qty</small></th><th>Oil qty<small>g / ml</small></th>' +
-    '<th>Oil<small>oil % of ' + qty.format(ml) + ' ml</small></th><th>Alcohol<small>rest of bottle</small></th>' +
-    '<th class="c">Booster</th><th>Booster qty</th><th>Booster rate<small>₹ total, optional</small></th><th>Fix<small>₹ you type</small></th><th>Bottle price<small>₹ optional</small></th><th>Packing price<small>₹ optional</small></th>' +
-    '<th class="cst pin w-cost">Total cost<small>' + qty.format(ml) + ' ml</small></th><th class="pr pin w-prof">Profit ₹<small>you type</small></th><th class="pin w-pct">Profit %<small>on cost</small></th>' +
-    '<th class="tot pin w-sell">Selling price<small>' + qty.format(ml) + ' ml</small></th><th class="pin w-del"></th></tr>';
+/* computed cells only, so typing keeps its place */
+function setT(id, html) { const el = $(id); if (el) el.innerHTML = html; }
+function optState(id, isOwn, std) { const el = $(id); if (!el) return; el.classList.toggle('set', isOwn); el.placeholder = qty.format(std); el.title = isOwn ? 'Your own price. Clear it to use the standard ' + rupee(std) + '.' : 'Standard rate ' + rupee(std) + '. Type to set your own price for this product.'; }
+const pctTxt = v => v === null ? '' : v.toFixed(1) + '% on cost';
+function fillRow(p, i, size, attar) {
+  const P = attar ? 'a' : 'p', r = priceOf(p, size, S, attar), b = attar ? p.atBooster : p.booster;
+  setT(P + '-perml-' + i, '= ' + rupee(r.oilPerMl) + ' per ml');
+  setT(P + '-oil-' + i, rupee(r.oilCost)); setT(P + '-oilml-' + i, qty.format(r.oilMl) + ' ml × ' + rupee(r.oilPerMl));
+  if (!attar) { setT('p-alc-' + i, rupee(r.alcCost)); setT('p-alcml-' + i, qty.format(r.alcMl) + ' ml · ' + qty.format(r.alcPct) + '%'); }
+  optState(P + '-bo-' + i, r.ownBoost, r.bStd); { const el = $(P + '-bo-' + i); if (el) el.classList.toggle('dim', !b); }
+  optState(P + '-bot-' + i, r.ownBottle, +size.bottle || 0); optState(P + '-pack-' + i, r.ownPacking, +size.packing || 0);
+  setT(P + '-cost-' + i, rupee(r.cost));
+  setT(P + '-wsp-' + i, rupee(r.wsPrice) + '<small>' + pctTxt(r.ws ? r.wsPct : null) + '</small>');
+  setT(P + '-rtp-' + i, rupee(r.rtPrice) + '<small>' + pctTxt(r.rt ? r.rtPct : null) + '</small>');
+  if (attar) { setT('a-name-' + i, esc(p.name || 'Unnamed')); setT('a-sup-' + i, esc(p.supplier)); }
 }
-function renderProducts() {
-  const z = viewSize(), ml = z ? z.ml : 0;
-  if (!S.perfumes.length) { $('prodBody').innerHTML = '<tr><td class="empty" colspan="17">No products yet. Add one with the form above.</td></tr>'; return; }
-  $('prodBody').innerHTML = S.perfumes.map((p, i) => {
-    const ob = own(p.bottleOv, ml), op = own(p.packOv, ml), pr = own(p.profitOv, ml), fx = own(p.fixOv, ml);
-    const bo = (p.boostOv === '' || p.boostOv == null || isNaN(p.boostOv)) ? '' : +p.boostOv;
-    return '<tr data-row="' + i + '"' + (i === sel ? ' class="sel"' : '') + '>' +
-      '<td class="namec stick" data-l="Product"><input class="name" id="pf-name-' + i + '" data-i="' + i + '" data-k="name" type="text" value="' + esc(p.name) + '" placeholder="Product name" aria-label="Product name"></td>' +
-      '<td class="supc" data-l="Supplier / note"><input class="name" id="pf-supplier-' + i + '" data-i="' + i + '" data-k="supplier" type="text" value="' + esc(p.supplier) + '" placeholder="Supplier" aria-label="Supplier or note"></td>' +
-      '<td class="num" data-l="Oil price ₹ for the qty">' + inp('rate', 'pf-oilPrice-' + i, i, 'oilPrice', p.oilPrice, 'Oil price') + '</td>' +
-      '<td class="num" data-l="Oil qty g / ml">' + inp('rate', 'pf-oilQty-' + i, i, 'oilQty', p.oilQty, 'Oil quantity in g or ml') + '</td>' +
-      '<td class="v cost oilc" data-l="Oil % · oil cost"><select class="rate" id="pf-oilPct-' + i + '" data-i="' + i + '" data-k="oilPct" aria-label="Oil percent for ' + esc(p.name || 'this product') + '">' + pctOpts(p.oilPct) + '</select><div id="pc-oil-' + i + '"></div></td>' +
-      '<td class="v cost" id="pc-alc-' + i + '" data-l="Alcohol (rest)"></td>' +
-      '<td class="c" data-l="Booster"><input type="checkbox" id="pf-booster-' + i + '" data-i="' + i + '" data-k="booster"' + (p.booster ? ' checked' : '') + ' aria-label="Add booster to ' + esc(p.name || 'this product') + ' perfume"></td>' +
-      '<td id="pc-bq-' + i + '" data-l="Booster qty"></td>' +
-      '<td class="sm" data-l="Booster rate ₹">' + inp('rate opt', 'pf-boostOv-' + i, i, 'boostOv', bo, 'Booster total rate in rupees for ' + esc(p.name)) + '</td>' +
-      '<td class="sm" data-l="Fix ₹">' + inp('rate', 'pf-fixOv-' + i, i, 'fixOv', fx === null ? '' : fx, 'Fix amount in rupees for ' + esc(p.name) + ' ' + ml + ' ml', ' placeholder="0"') + '</td>' +
-      '<td class="sm" data-l="Bottle price ₹">' + inp('rate opt', 'pf-bottleOv-' + i, i, 'bottleOv', ob === null ? '' : ob, 'Bottle price for ' + esc(p.name) + ' ' + ml + ' ml') + '</td>' +
-      '<td class="sm" data-l="Packing price ₹">' + inp('rate opt', 'pf-packOv-' + i, i, 'packOv', op === null ? '' : op, 'Packing price for ' + esc(p.name) + ' ' + ml + ' ml') + '</td>' +
-      '<td class="cst pin w-cost" id="pc-total-' + i + '" data-l="Total cost ' + qty.format(ml) + ' ml"></td>' +
-      '<td class="pr pin w-prof" data-l="Profit ₹">' + inp('rate', 'pf-profitOv-' + i, i, 'profitOv', pr === null ? '' : pr, 'Profit in rupees for ' + esc(p.name) + ' ' + ml + ' ml', ' placeholder="0"') + '</td>' +
-      '<td class="pct pin w-pct" id="pc-pct-' + i + '" data-l="Profit % on cost"></td>' +
-      '<td class="tot pin w-sell" id="pc-sell-' + i + '" data-l="Selling price ' + qty.format(ml) + ' ml"></td>' +
-      '<td class="pin w-del"><button type="button" class="icon" data-del="' + i + '" aria-label="Delete ' + esc(p.name || 'product') + '" title="Delete">×</button></td>' +
-      '</tr>';
-  }).join('');
-}
-function renderAttarHead() {
-  const a = attarView(), ml = a ? a.ml : 0;
-  $('attarHead').innerHTML = '<tr><th class="l stick">Product</th><th class="l">Supplier / note</th><th>Oil price<small>₹ for the qty</small></th><th>Oil qty<small>g / ml</small></th>' +
-    '<th>Oil<small>100% = ' + qty.format(ml) + ' ml</small></th><th class="c">Booster</th><th>Booster qty</th><th>Booster price</th>' +
-    '<th>Bottle price<small>₹ optional</small></th><th>Packing price<small>₹ optional</small></th><th class="cst pin w-cost">Total cost<small>' + qty.format(ml) + ' ml</small></th>' +
-    '<th class="pr pin w-prof">Profit ₹<small>you type</small></th><th class="pin w-pct">Profit %<small>on cost</small></th><th class="tot pin w-sell">Selling price<small>' + qty.format(ml) + ' ml</small></th></tr>';
-}
-function renderAttar() {
-  const a = attarView(), ml = a ? a.ml : 0;
-  $('attarBody').innerHTML = S.perfumes.length ? S.perfumes.map((p, i) => {
-    const ob = own(p.atBottleOv, ml), op = own(p.atPackOv, ml), pr = own(p.atProfitOv, ml);
-    return '<tr data-row="' + i + '"' + (i === sel ? ' class="sel"' : '') + '>' +
-      '<td class="l stick" id="at-name-' + i + '" data-l="Product"></td><td class="l note" id="at-sup-' + i + '" data-l="Supplier / note"></td>' +
-      '<td class="num" data-l="Oil price ₹ for the qty">' + inp('rate', 'at-oilPrice-' + i, i, 'oilPrice', p.oilPrice, 'Oil price') + '</td>' +
-      '<td class="num" data-l="Oil qty g / ml">' + inp('rate', 'at-oilQty-' + i, i, 'oilQty', p.oilQty, 'Oil quantity in g or ml') + '</td>' +
-      '<td class="v cost" id="ac-oil-' + i + '" data-l="Oil (100%)"></td>' +
-      '<td class="c" data-l="Booster"><input type="checkbox" id="at-booster-' + i + '" data-i="' + i + '" data-k="atBooster"' + (p.atBooster ? ' checked' : '') + ' aria-label="Add booster to ' + esc(p.name || 'this product') + ' attar"></td>' +
-      '<td id="ac-bq-' + i + '" data-l="Booster qty"></td><td id="ac-bp-' + i + '" data-l="Booster price"></td>' +
-      '<td class="sm" data-l="Bottle price ₹">' + inp('rate opt', 'at-bottleOv-' + i, i, 'atBottleOv', ob === null ? '' : ob, 'Attar bottle price for ' + esc(p.name) + ' ' + ml + ' ml') + '</td>' +
-      '<td class="sm" data-l="Packing price ₹">' + inp('rate opt', 'at-packOv-' + i, i, 'atPackOv', op === null ? '' : op, 'Attar packing price for ' + esc(p.name) + ' ' + ml + ' ml') + '</td>' +
-      '<td class="cst pin w-cost" id="ac-total-' + i + '" data-l="Total cost ' + qty.format(ml) + ' ml"></td>' +
-      '<td class="pr pin w-prof" data-l="Profit ₹">' + inp('rate', 'at-profitOv-' + i, i, 'atProfitOv', pr === null ? '' : pr, 'Attar profit in rupees for ' + esc(p.name) + ' ' + ml + ' ml', ' placeholder="0"') + '</td>' +
-      '<td class="pct pin w-pct" id="ac-pct-' + i + '" data-l="Profit % on cost"></td>' +
-      '<td class="tot pin w-sell" id="ac-sell-' + i + '" data-l="Selling price ' + qty.format(ml) + ' ml"></td></tr>';
-  }).join('') : '<tr><td class="empty" colspan="14">No products yet.</td></tr>';
-}
-function filterProducts() {
-  const q = low($('prodSearch').value); let shown = 0;
-  S.perfumes.forEach((p, i) => {
-    const hit = !q || low(p.name).indexOf(q) >= 0 || low(p.supplier).indexOf(q) >= 0;
-    document.querySelectorAll('#prodBody tr[data-row="' + i + '"], #attarBody tr[data-row="' + i + '"]').forEach(tr => { tr.hidden = !hit; });
-    if (hit) shown++;
-  });
-  $('prodCount').textContent = q ? shown + ' of ' + S.perfumes.length : S.perfumes.length + ' product' + (S.perfumes.length === 1 ? '' : 's');
+function update() {
+  const z = pfSize(), a = atSize();
+  S.perfumes.forEach((p, i) => { if (z) fillRow(p, i, z, false); if (a) fillRow(p, i, a, true); });
+  document.querySelectorAll('#pfBody tr[data-row], #atBody tr[data-row]').forEach(tr => tr.classList.toggle('sel', +tr.dataset.row === sel));
+  renderPriceList();
 }
 
-/* ---------- page 2: rates ---------- */
-function sizeRows(list, prefix) {
-  return S[list].map((z, i) =>
-    '<tr><td><div class="unit" data-unit="ml"><input class="rate" id="' + prefix + '-ml-' + i + '" data-i="' + i + '" data-k="ml" type="number" inputmode="decimal" step="any" min="0" value="' + z.ml + '" aria-label="Size in ml"></div></td>' +
-    '<td><input class="rate" id="' + prefix + '-bottle-' + i + '" data-i="' + i + '" data-k="bottle" type="number" inputmode="decimal" step="any" min="0" value="' + z.bottle + '" aria-label="Standard bottle price for ' + z.ml + ' ml"></td>' +
-    '<td><input class="rate" id="' + prefix + '-packing-' + i + '" data-i="' + i + '" data-k="packing" type="number" inputmode="decimal" step="any" min="0" value="' + z.packing + '" aria-label="Standard packing price for ' + z.ml + ' ml"></td>' +
-    '<td>' + (S[list].length > 1 ? '<button type="button" class="icon" data-delsize="' + i + '" aria-label="Remove ' + z.ml + ' ml size" title="Remove size">×</button>' : '') + '</td></tr>').join('');
+/* ---------------- page 4: rates & sizes ---------------- */
+function sizeRows(list, pre) {
+  return S[list].map((z, i) => '<tr><td><input class="in" id="' + pre + '-ml-' + i + '" data-i="' + i + '" data-k="ml" type="number" inputmode="decimal" step="any" min="0" value="' + z.ml + '" aria-label="Size in ml"></td>' +
+    '<td><input class="in" id="' + pre + '-bottle-' + i + '" data-i="' + i + '" data-k="bottle" type="number" inputmode="decimal" step="any" min="0" value="' + z.bottle + '" aria-label="Bottle price for ' + z.ml + ' ml"></td>' +
+    '<td><input class="in" id="' + pre + '-packing-' + i + '" data-i="' + i + '" data-k="packing" type="number" inputmode="decimal" step="any" min="0" value="' + z.packing + '" aria-label="Packing price for ' + z.ml + ' ml"></td>' +
+    '<td>' + (S[list].length > 1 ? '<button type="button" class="x" data-delsize="' + i + '" aria-label="Remove ' + z.ml + ' ml" title="Remove size">×</button>' : '') + '</td></tr>').join('');
 }
 function renderRates() {
-  $('alcPrice').value = S.alcPackPrice; $('alcQty').value = S.alcPackQty;
-  $('boostPrice').value = S.boostPackPrice; $('boostQty').value = S.boostPackQty;
+  $('alcPrice').value = S.alcPackPrice; $('alcQty').value = S.alcPackQty; $('boostPrice').value = S.boostPackPrice; $('boostQty').value = S.boostPackQty;
   $('boostDrops').value = S.boostDrops; $('dropsPerMl').value = S.dropsPerMl;
   $('oilPcts').value = S.oilPcts.map(v => qty.format(v)).join(', ');
-  $('sizes-body').innerHTML = sizeRows('sizes', 'sz');
-  $('attar-body').innerHTML = sizeRows('attarSizes', 'as');
+  const keep = $('newPct').value; $('newPct').innerHTML = pctOpts(keep !== '' ? num(keep) : DEFAULT_OIL_PCT);
+  $('pfSizes').innerHTML = sizeRows('sizes', 'ps'); $('atSizes').innerHTML = sizeRows('attarSizes', 'as');
   rateLabels();
 }
 function rateLabels() {
-  $('alcPerL').textContent = rupee(S.alcPackQty ? S.alcPackPrice / S.alcPackQty : 0) + ' per litre';
-  const ml = boosterMl(S), perG = boosterPerG(S);
-  $('boostPerG').textContent = rupee(perG) + ' per g';
-  $('boostResult').innerHTML = qty.format(S.boostDrops) + ' drops = ' + qty.format(ml) + ' ml × ' + rupee(perG) + ' = <b>' + rupee(ml * perG) + ' per bottle</b>';
+  $('alcPerL').textContent = '= ' + rupee(S.alcPackQty ? S.alcPackPrice / S.alcPackQty : 0) + ' per litre';
+  $('boostPerG').textContent = '= ' + rupee(boosterPerG(S)) + ' per g';
+  $('boostResult').innerHTML = qty.format(S.boostDrops) + ' drops = ' + qty.format(boosterMl(S)) + ' ml × ' + rupee(boosterPerG(S)) + ' = <b>' + rupee(boosterStd(S)) + ' per bottle</b> (standard booster rate)';
 }
 
-/* ---------- refresh (computed cells only, so typing keeps focus) ---------- */
-function setText(id, html, cls) { const el = $(id); if (!el) return; el.innerHTML = html; if (cls != null) el.className = cls; }
-function optState(id, isOwn, std) { const el = $(id); if (!el) return; el.classList.toggle('set', isOwn); el.placeholder = inr.format(std); el.title = isOwn ? 'Your own price. Clear it to use the standard ' + rupee(std) + '.' : 'Standard rate ' + rupee(std) + '. Type to set your own price.'; }
-function setPct(id, r) {
-  const el = $(id); if (!el) return;
-  const has = r.profit !== 0 && r.pct !== null;
-  el.textContent = has ? r.pct.toFixed(1) + '%' : '–';
-  el.classList.toggle('pos', has && r.profit > 0);
-  el.classList.toggle('neg', has && r.profit < 0);
-}
-function update() {
-  const z = viewSize(), a = attarView();
-  S.perfumes.forEach((p, i) => {
-    if (z) {
-      const r = perfumePrice(p, z, S);
-      setText('pc-oil-' + i, rupee(r.oilCost) + '<small>' + qty.format(r.oilMl) + ' ml × ' + rupee(r.oilPerMl) + '</small>');
-      setText('pc-alc-' + i, rupee(r.alcCost) + '<small>' + qty.format(r.alcMl) + ' ml · ' + qty.format(r.alcPct) + '%</small>');
-      setText('pc-bq-' + i, p.booster ? qty.format(S.boostDrops) + ' drops' : '–', p.booster ? 'cost' : 'off');
-      optState('pf-boostOv-' + i, r.ownBoost, r.boostStd);
-      { const bi = $('pf-boostOv-' + i); if (bi) bi.classList.toggle('dim', !p.booster); }
-      optState('pf-bottleOv-' + i, r.ownBottle, z.bottle);
-      optState('pf-packOv-' + i, r.ownPacking, z.packing);
-      setText('pc-total-' + i, rupee(r.total));
-      setPct('pc-pct-' + i, r);
-      setText('pc-sell-' + i, rupee(r.sell));
-    }
-    setText('at-name-' + i, esc(p.name || 'Unnamed'));
-    setText('at-sup-' + i, esc(p.supplier));
-    if (a) {
-      const r = attarPrice(p, a, S);
-      setText('ac-oil-' + i, rupee(r.oilCost) + '<small>' + qty.format(r.oilMl) + ' ml × ' + rupee(r.oilPerMl) + '</small>');
-      setText('ac-bq-' + i, p.atBooster ? qty.format(S.boostDrops) + ' drops' : '–', p.atBooster ? 'cost' : 'off');
-      setText('ac-bp-' + i, p.atBooster ? rupee(r.boostCost) : '–', p.atBooster ? 'cost' : 'off');
-      optState('at-bottleOv-' + i, r.ownBottle, +a.bottle || 0);
-      optState('at-packOv-' + i, r.ownPacking, +a.packing || 0);
-      setText('ac-total-' + i, rupee(r.total));
-      setPct('ac-pct-' + i, r);
-      setText('ac-sell-' + i, rupee(r.sell));
-    }
-  });
-  document.querySelectorAll('#prodBody tr[data-row], #attarBody tr[data-row]').forEach(tr => tr.classList.toggle('sel', +tr.dataset.row === sel));
-  renderPriceList();
-}
-function renderTables() { renderSeg(); renderProdHead(); renderProducts(); renderAttarHead(); renderAttar(); filterProducts(); update(); }
-function renderAll() {
-  if (sel >= S.perfumes.length) sel = Math.max(0, S.perfumes.length - 1);
-  renderRates(); renderTables();
-}
+function renderAll() { if (sel >= S.perfumes.length) sel = Math.max(0, S.perfumes.length - 1); renderRates(); renderCost(); update(); }
 
-/* ---------- toast ---------- */
-function toast(msg, undoFn) {
-  $('toastMsg').textContent = msg; undo = undoFn || null;
-  $('toastBtn').hidden = !undo; $('toast').hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $('toast').hidden = true; undo = null; }, 6000);
-}
+/* ---------------- toast ---------------- */
+function toast(msg, fn) { $('toastMsg').textContent = msg; undo = fn || null; $('toastBtn').hidden = !undo; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; undo = null; }, 6000); }
 $('toastBtn').addEventListener('click', () => { if (undo) undo(); $('toast').hidden = true; undo = null; });
 
-/* ---------- copy ---------- */
-async function copyList() {
-  const at = attarCols();
-  const what = S.plMode === 'cost' ? 'cost' : 'selling price';
-  const lines = [['Product (' + what + ')'].concat(S.sizes.map(z => 'Perfume ' + z.ml + ' ml'), at.map(z => 'Attar ' + z.ml + ' ml')).join('\t')];
-  S.perfumes.forEach(p => lines.push([p.name]
-    .concat(S.sizes.map(z => shown(perfumePrice(p, z, S)).toFixed(2)), at.map(z => shown(attarPrice(p, z, S)).toFixed(2))).join('\t')));
-  const text = lines.join('\n');
-  let ok = false;
-  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
-    try { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (e2) { ok = false; }
-  }
-  toast(ok ? 'Price list copied. Paste it into Excel, Google Sheets or WhatsApp.' : 'Copy was blocked by the browser.');
-}
-
-/* ---------- events: page 1 ---------- */
+/* ---------------- events: price list ---------------- */
 $('plSearch').addEventListener('input', renderPriceList);
-$('plMode').addEventListener('click', e => {
-  const b = e.target.closest('[data-mode]'); if (!b) return;
-  S.plMode = b.dataset.mode; save(); renderPriceList();
-});
 $('customAttar').addEventListener('input', renderPriceList);
-$('copyList').addEventListener('click', copyList);
-$('plBody').addEventListener('click', e => {
-  const b = e.target.closest('[data-open]'); if (!b) return;
-  sel = +b.dataset.open; $('prodSearch').value = ''; filterProducts(); update();
-  scrollToRow = sel; location.hash = 'calculations';
+$('plCost').addEventListener('change', e => { S.showCost = e.target.checked; save(); renderPriceList(); });
+document.querySelectorAll('#plBody, #alBody').forEach(b => b.addEventListener('click', e => {
+  const t = e.target.closest('[data-open]'); if (!t) return;
+  sel = +t.dataset.open; $('pfSearch').value = ''; filterRows(); update();
+  jumpTo = t.dataset.page === 'perfume' ? sel : null; location.hash = t.dataset.page;
+}));
+$('copyList').addEventListener('click', async () => {
+  const at = attarCols();
+  const head = ['Product'].concat(S.sizes.flatMap(z => ['Perfume ' + z.ml + ' ml wholesale', 'Perfume ' + z.ml + ' ml retail']), at.flatMap(z => ['Attar ' + z.ml + ' ml wholesale', 'Attar ' + z.ml + ' ml retail']));
+  const lines = [head.join('\t')].concat(S.perfumes.map(p => [p.name].concat(
+    S.sizes.flatMap(z => { const r = priceOf(p, z, S, false); return [r.wsPrice.toFixed(2), r.rtPrice.toFixed(2)]; }),
+    at.flatMap(z => { const r = priceOf(p, z, S, true); return [r.wsPrice.toFixed(2), r.rtPrice.toFixed(2)]; })).join('\t')));
+  const text = lines.join('\n'); let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    try { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (e2) {}
+  }
+  toast(ok ? 'Price list copied (wholesale and retail). Paste it into Excel, Google Sheets or WhatsApp.' : 'Copy was blocked by the browser.');
 });
 
-/* ---------- events: page 2 rates ---------- */
-function onRates() {
-  S.alcPackPrice = num($('alcPrice').value); S.alcPackQty = num($('alcQty').value);
-  S.boostPackPrice = num($('boostPrice').value); S.boostPackQty = num($('boostQty').value);
-  S.boostDrops = num($('boostDrops').value); S.dropsPerMl = num($('dropsPerMl').value);
-  rateLabels(); save(); update();
-}
-['alcPrice', 'alcQty', 'boostPrice', 'boostQty', 'boostDrops', 'dropsPerMl'].forEach(id => $(id).addEventListener('input', onRates));
-$('oilPcts').addEventListener('change', () => {
-  const l = pctList($('oilPcts').value.split(/[\s,;%]+/).filter(Boolean));
-  if (!l.length) { $('oilPcts').value = S.oilPcts.join(', '); toast('Type at least one oil %, between 1 and 100.'); return; }
-  S.oilPcts = l; save(); renderAll(); toast('Oil % choices: ' + l.map(v => qty.format(v) + '%').join(', ') + '.');
-});
-
-function moveOwn(keys, from, to) {   // keep typed prices with their size when a size is renamed
-  if (from === to) return;
-  S.perfumes.forEach(p => keys.forEach(k => {
-    const m = p[k]; if (!m || m[String(from)] == null) return;
-    if (m[String(to)] == null) m[String(to)] = m[String(from)];
-    delete m[String(from)];
-  }));
-}
-[['sizes', 'sizes-body', 'pfView', ['bottleOv', 'packOv', 'fixOv', 'profitOv'], 'perfume'], ['attarSizes', 'attar-body', 'atView', ['atBottleOv', 'atPackOv', 'atProfitOv'], 'attar']].forEach(([list, body, view, keys, label]) => {
-  $(body).addEventListener('input', e => {
-    const t = e.target; if (!t.dataset.k) return;
-    const z = S[list][+t.dataset.i], v = num(t.value);
-    if (t.dataset.k === 'ml') { moveOwn(keys, z.ml, v); if (z.ml === S[view]) S[view] = v; }
-    z[t.dataset.k] = v; save();
-    if (t.dataset.k === 'ml') renderTables(); else update();
-  });
-  $(body).addEventListener('click', e => {
-    const b = e.target.closest('[data-delsize]'); if (!b) return;
-    const i = +b.dataset.delsize, removed = S[list].splice(i, 1)[0];
-    save(); renderAll();
-    toast('Removed ' + removed.ml + ' ml ' + label + ' size.', () => { S[list].splice(i, 0, removed); save(); renderAll(); });
-  });
-});
-$('addPfSize').addEventListener('click', () => {
-  const last = S.sizes[S.sizes.length - 1] || { ml: 30, bottle: 0, packing: 0 };
-  S.sizes.push({ ml: last.ml * 2, bottle: last.bottle, packing: last.packing });
-  save(); renderAll();
-  const el = $('sz-ml-' + (S.sizes.length - 1)); if (el) { el.focus(); el.select(); }
-});
-$('addAtSize').addEventListener('click', () => {
-  const last = S.attarSizes[S.attarSizes.length - 1] || { ml: 3, bottle: 0, packing: 0 };
-  S.attarSizes.push({ ml: last.ml * 2, bottle: last.bottle, packing: last.packing });
-  save(); renderAll();
-  const el = $('as-ml-' + (S.attarSizes.length - 1)); if (el) { el.focus(); el.select(); }
-});
-
-/* ---------- events: size switches ---------- */
-$('pfSeg').addEventListener('click', e => {
-  const b = e.target.closest('[data-ml]'); if (!b) return;
-  S.pfView = +b.dataset.ml; save(); renderSeg(); renderProdHead(); renderProducts(); filterProducts(); update();
-});
-$('atSeg').addEventListener('click', e => {
-  const b = e.target.closest('[data-ml]'); if (!b) return;
-  S.atView = +b.dataset.ml; $('atOther').value = ''; save(); renderSeg(); renderAttarHead(); renderAttar(); filterProducts(); update();
-});
-$('atOther').addEventListener('input', () => { renderSeg(); renderAttarHead(); renderAttar(); filterProducts(); update(); });
-
-/* ---------- events: cost tables ---------- */
+/* ---------------- events: cost tables ---------------- */
+const PER_SIZE = ['fixOv', 'bottleOv', 'packOv', 'wsOv', 'rtOv', 'atFixOv', 'atBottleOv', 'atPackOv', 'atWsOv', 'atRtOv'];
 function onRow(e) {
   const t = e.target, k = t.dataset.k; if (!k) return;
-  const i = +t.dataset.i, p = S.perfumes[i];
+  const i = +t.dataset.i, p = S.perfumes[i]; if (!p) return;
   if (k === 'name' || k === 'supplier') p[k] = t.value;
   else if (k === 'booster' || k === 'atBooster') p[k] = t.checked;
   else if (k === 'oilPct') p.oilPct = num(t.value);
-  else if (k === 'boostOv') {
-    p.boostOv = t.value.trim() === '' ? '' : num(t.value);
-    if (p.boostOv !== '' && !p.booster) { p.booster = true; const cb = $('pf-booster-' + i); if (cb) cb.checked = true; }
-  }
-  else if (['bottleOv', 'packOv', 'fixOv', 'profitOv', 'atBottleOv', 'atPackOv', 'atProfitOv'].indexOf(k) >= 0) {
-    const z = (k.indexOf('at') === 0) ? attarView() : viewSize(); if (!z) return;
-    p[k] = p[k] || {};
-    if (t.value.trim() === '') delete p[k][String(z.ml)]; else p[k][String(z.ml)] = num(t.value);
+  else if (k === 'boostOv' || k === 'atBoostOv') {
+    p[k] = t.value.trim() === '' ? '' : num(t.value);
+    const bk = k === 'boostOv' ? 'booster' : 'atBooster';
+    if (p[k] !== '' && !p[bk]) { p[bk] = true; const cb = $((k === 'boostOv' ? 'p' : 'a') + '-b-' + i); if (cb) cb.checked = true; }
+  } else if (PER_SIZE.indexOf(k) >= 0) {
+    const z = k.indexOf('at') === 0 ? atSize() : pfSize(); if (!z) return;
+    p[k] = p[k] || {}; if (t.value.trim() === '') delete p[k][String(z.ml)]; else p[k][String(z.ml)] = num(t.value);
   } else {   // oilPrice / oilQty: shared by both tables
     p[k] = num(t.value);
-    const twin = $((t.id.indexOf('pf-') === 0 ? 'at-' : 'pf-') + k + '-' + i);
-    if (twin && twin !== document.activeElement) twin.value = t.value;
+    const twin = $((t.id[0] === 'p' ? 'a' : 'p') + '-' + k + '-' + i); if (twin && twin !== document.activeElement) twin.value = t.value;
   }
   save(); update();
 }
-['prodBody', 'attarBody'].forEach(id => {
+['pfBody', 'atBody'].forEach(id => {
   $(id).addEventListener('input', onRow);
   $(id).addEventListener('change', e => { if (e.target.type === 'checkbox') onRow(e); });
-  $(id).addEventListener('focusin', e => {
-    const tr = e.target.closest('tr[data-row]'); if (!tr) return;
-    if (+tr.dataset.row !== sel) { sel = +tr.dataset.row; update(); }
-  });
+  $(id).addEventListener('focusin', e => { const tr = e.target.closest('tr[data-row]'); if (tr && +tr.dataset.row !== sel) { sel = +tr.dataset.row; update(); } });
 });
-$('prodBody').addEventListener('click', e => {
+$('pfBody').addEventListener('click', e => {
   const b = e.target.closest('[data-del]'); if (!b) return;
   const i = +b.dataset.del, removed = S.perfumes.splice(i, 1)[0];
   save(); renderAll();
   toast('Deleted ' + (removed.name || 'product') + '.', () => { S.perfumes.splice(i, 0, removed); sel = i; save(); renderAll(); });
 });
-$('prodSearch').addEventListener('input', filterProducts);
+$('pfSearch').addEventListener('input', filterRows);
+$('pfSeg').addEventListener('click', e => { const b = e.target.closest('[data-ml]'); if (!b) return; S.pfView = +b.dataset.ml; save(); renderCost(); update(); });
+$('atSeg').addEventListener('click', e => { const b = e.target.closest('[data-ml]'); if (!b) return; S.atView = +b.dataset.ml; $('atOther').value = ''; save(); renderCost(); update(); });
+$('atOther').addEventListener('input', () => { renderCost(); update(); });
 
 $('addForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -946,26 +662,51 @@ $('addForm').addEventListener('submit', e => {
   if (!name) { msg.textContent = 'Type the product name.'; $('newName').focus(); return; }
   if (!(price > 0)) { msg.textContent = 'Type the oil price in ₹.'; $('newPrice').focus(); return; }
   if (!(q > 0)) { msg.textContent = 'Type the oil quantity (for example 250).'; $('newQty').focus(); return; }
-  if (S.perfumes.some(p => low(p.name) === low(name))) { msg.textContent = name + ' is already in the list. Edit its rate in the table below, or use a different name.'; return; }
-  S.perfumes.push(newProduct({ name: name, supplier: $('newSupplier').value.trim(), oilPrice: price, oilQty: q, booster: $('newBooster').checked }));
-  sel = S.perfumes.length - 1; save();
-  $('prodSearch').value = ''; renderAll(); msg.textContent = '';
-  const p = S.perfumes[sel];
-  toast('Added ' + name + ': perfume ' + S.sizes.map(z => z.ml + ' ml ' + rupee(perfumePrice(p, z, S).total)).join(', ') + '.');
-  $('newName').value = ''; $('newPrice').value = ''; $('newBooster').checked = false;
-  $('newName').focus();
+  if (S.perfumes.some(p => low(p.name) === low(name))) { msg.textContent = name + ' is already in the list. Edit it in the table below, or use a different name.'; return; }
+  S.perfumes.push(newProduct({ name, supplier: $('newSupplier').value.trim(), oilPrice: price, oilQty: q, oilPct: num($('newPct').value) || DEFAULT_OIL_PCT, booster: $('newBooster').checked }));
+  sel = S.perfumes.length - 1; save(); $('pfSearch').value = ''; renderAll(); msg.textContent = '';
+  toast('Added ' + name + '. Now type its wholesale and retail profit for each size.');
+  $('newName').value = ''; $('newPrice').value = ''; $('newBooster').checked = false; $('newName').focus();
+  const row = document.querySelector('#pfBody tr[data-row="' + sel + '"]'); if (row) row.scrollIntoView({ block: 'nearest' });
 });
 
-$('resetAll').addEventListener('click', () => {
-  const before = clone(S);
-  S = fresh(); sel = 0; save(); $('prodSearch').value = ''; $('plSearch').value = ''; renderAll();
-  toast('Reset to the starting rates and product list.', () => { S = before; save(); renderAll(); });
+/* ---------------- events: rates & sizes ---------------- */
+function onRates() {
+  S.alcPackPrice = num($('alcPrice').value); S.alcPackQty = num($('alcQty').value); S.boostPackPrice = num($('boostPrice').value); S.boostPackQty = num($('boostQty').value);
+  S.boostDrops = num($('boostDrops').value); S.dropsPerMl = num($('dropsPerMl').value);
+  rateLabels(); save(); update();
+}
+['alcPrice', 'alcQty', 'boostPrice', 'boostQty', 'boostDrops', 'dropsPerMl'].forEach(id => $(id).addEventListener('input', onRates));
+['boostDrops'].forEach(id => $(id).addEventListener('change', () => renderCost() || update()));
+$('oilPcts').addEventListener('change', () => {
+  const l = pctList($('oilPcts').value.split(/[\s,;%]+/).filter(Boolean));
+  if (!l.length) { $('oilPcts').value = S.oilPcts.join(', '); toast('Type at least one oil %, between 1 and 100.'); return; }
+  S.oilPcts = l; save(); renderAll(); toast('Oil % choices: ' + l.map(v => qty.format(v) + '%').join(', ') + '.');
 });
+function moveOwn(keys, from, to) { if (from === to) return; S.perfumes.forEach(p => keys.forEach(k => { const m = p[k]; if (!m || m[String(from)] == null) return; if (m[String(to)] == null) m[String(to)] = m[String(from)]; delete m[String(from)]; })); }
+[['sizes', 'pfSizes', 'pfView', ['fixOv', 'bottleOv', 'packOv', 'wsOv', 'rtOv'], 'perfume'], ['attarSizes', 'atSizes', 'atView', ['atFixOv', 'atBottleOv', 'atPackOv', 'atWsOv', 'atRtOv'], 'attar']].forEach(([list, body, view, keys, label]) => {
+  $(body).addEventListener('input', e => {
+    const t = e.target; if (!t.dataset.k) return;
+    const z = S[list][+t.dataset.i], v = num(t.value);
+    if (t.dataset.k === 'ml') { moveOwn(keys, z.ml, v); if (z.ml === S[view]) S[view] = v; }
+    z[t.dataset.k] = v; save();
+    if (t.dataset.k === 'ml') { renderCost(); update(); } else update();
+  });
+  $(body).addEventListener('click', e => {
+    const b = e.target.closest('[data-delsize]'); if (!b) return;
+    const i = +b.dataset.delsize, removed = S[list].splice(i, 1)[0]; save(); renderAll();
+    toast('Removed ' + removed.ml + ' ml ' + label + ' size.', () => { S[list].splice(i, 0, removed); save(); renderAll(); });
+  });
+});
+$('addPfSize').addEventListener('click', () => { const last = S.sizes[S.sizes.length - 1] || { ml: 30, bottle: 0, packing: 0 }; S.sizes.push({ ml: last.ml * 2, bottle: last.bottle, packing: last.packing }); save(); renderAll(); const el = $('ps-ml-' + (S.sizes.length - 1)); if (el) { el.focus(); el.select(); } });
+$('addAtSize').addEventListener('click', () => { const last = S.attarSizes[S.attarSizes.length - 1] || { ml: 3, bottle: 0, packing: 0 }; S.attarSizes.push({ ml: last.ml * 2, bottle: last.bottle, packing: last.packing }); save(); renderAll(); const el = $('as-ml-' + (S.attarSizes.length - 1)); if (el) { el.focus(); el.select(); } });
+$('resetAll').addEventListener('click', () => { const before = clone(S); S = fresh(); sel = 0; save(); $('pfSearch').value = ''; $('plSearch').value = ''; renderAll(); toast('Reset to the starting rates and product list.', () => { S = before; save(); renderAll(); }); });
 
-/* ---------- start ---------- */
+/* ---------------- start ---------------- */
 S = load(); save();
 showPage();
 renderAll();
+}
 </script>
 </body>
 </html>
